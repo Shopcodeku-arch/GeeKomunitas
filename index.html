@@ -28,7 +28,6 @@ body.in .rise{opacity:1;transform:none}
 .stk{position:absolute;z-index:3;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.3));animation:flt 3.4s ease-in-out infinite;pointer-events:none}
 .stk img{display:block;width:100%;height:auto}
 @keyframes flt{50%{translate:0 -8px}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise,.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -531,7 +530,7 @@ const bg = $("#bgfx"), bx = bg.getContext("2d");
 let BW = 0, BH = 0;
 const fitBg = () => { const d = devicePixelRatio || 1; BW = innerWidth; BH = innerHeight; bg.width = BW*d; bg.height = BH*d; bx.setTransform(d,0,0,d,0,0); };
 fitBg(); addEventListener("resize", fitBg);
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduce = false;
 const P = Array.from({length: 38}, (_, i) => ({
   x: Math.random(), y: Math.random(), r: 1.5 + Math.random()*3.5,
   s: .00012 + Math.random()*.00035, ph: Math.random()*6.28, k: i % 5
