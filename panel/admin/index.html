@@ -1403,5 +1403,25 @@ function renderAdmin(){
 }
 </script>
 
+<!-- Proteksi unduh gambar/video (penghalang dasar) -->
+<style>
+img,video,canvas,svg,.kph,.kimg,.gc,.lbc{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+</style>
+<script>
+(() => {
+  const editable = el => el && el.closest && el.closest("input,textarea,[contenteditable]");
+  addEventListener("contextmenu", e => { if (!editable(e.target)) e.preventDefault(); }, {capture: true});
+  addEventListener("dragstart", e => { if (!editable(e.target)) e.preventDefault(); }, {capture: true});
+  addEventListener("keydown", e => {
+    const k = (e.key || "").toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    if ((mod && (k === "s" || k === "u" || k === "p")) || (mod && e.shiftKey && (k === "i" || k === "j" || k === "c")) || k === "f12") e.preventDefault();
+  }, {capture: true});
+  const nd = el => { if (el.tagName === "VIDEO") { el.setAttribute("controlsList", "nodownload noremoteplayback"); el.disablePictureInPicture = true; } if (el.tagName === "IMG") el.draggable = false; };
+  const scan = root => root.querySelectorAll && root.querySelectorAll("img,video").forEach(nd);
+  scan(document);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { nd(n); scan(n); } }))).observe(document.documentElement, {childList: true, subtree: true});
+})();
+</script>
 </body>
 </html>
