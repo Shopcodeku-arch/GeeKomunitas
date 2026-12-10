@@ -361,7 +361,20 @@ body.on .mini{animation-play-state:running}
 .kw.c1{background:var(--hi)}.kw.c2{background:#ff9fc8}.kw.c3{background:var(--bg);color:#fff}.kw.c4{background:#b8f07a}
 .kw.on{opacity:1;transform:rotate(var(--r)) scale(1.06)}
 @keyframes kpop{from{transform:translateY(46px) rotate(calc(var(--r) * 4)) scale(.3);opacity:0}}
-.kplay{position:absolute;z-index:9;left:50%;top:50%;translate:-50% -50%;display:inline-flex;align-items:center;gap:10px;min-height:58px;padding:0 26px;border:3px solid var(--ink);border-radius:999px;background:var(--hi);color:var(--ink);font-weight:800;font-size:18px;box-shadow:5px 5px 0 var(--ink),0 0 0 200vmax rgba(11,11,15,.35);animation:breathe 1.6s ease-in-out infinite;white-space:nowrap}
+.kdark{position:absolute;inset:0;z-index:7;background:#050508;pointer-events:none;opacity:1}
+.klight{position:absolute;inset:-20%;z-index:8;pointer-events:none;opacity:0;background:radial-gradient(40% 50% at 30% 40%,rgba(255,236,170,.95),transparent 70%),radial-gradient(35% 45% at 75% 60%,rgba(255,140,190,.7),transparent 70%),radial-gradient(60% 60% at 50% 50%,rgba(255,255,255,.55),transparent 75%)}
+.kstreak{position:absolute;z-index:8;left:0;top:44%;width:60%;height:12%;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9) 45%,rgba(255,225,77,.9) 55%,transparent);border-radius:50%;transform:translateX(-120%) skewX(-20deg)}
+.kann{position:absolute;pointer-events:none;color:var(--ink)}
+.kann svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.kann path{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;transition:stroke-dashoffset .9s cubic-bezier(.6,.1,.2,1) .25s}
+.kann .sp{fill:var(--hi);stroke:var(--ink);stroke-width:2.5;stroke-dasharray:none;stroke-dashoffset:0;opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(0) rotate(-90deg);transition:opacity .3s .9s,transform .6s cubic-bezier(.3,1.8,.5,1) .9s}
+.kann .klb{position:absolute;white-space:nowrap;font-family:"Permanent Marker",Archivo,sans-serif;line-height:1.1;padding:2px 10px 4px;background:linear-gradient(transparent 38%,rgba(255,225,77,.95) 38% 88%,transparent 88%);opacity:0;transform:scale(.4) rotate(-8deg);transition:opacity .25s .15s,transform .5s cubic-bezier(.3,1.7,.5,1) .15s}
+.kann .ktag{position:absolute;white-space:nowrap;font-family:"Archivo Black",sans-serif;padding:3px 10px;background:var(--bg);color:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);opacity:0;transform:translateY(20px) rotate(4deg);transition:opacity .25s .55s,transform .5s cubic-bezier(.3,1.7,.5,1) .55s}
+.kann.on path{stroke-dashoffset:0}
+.kann.on .sp{opacity:1;transform:scale(1) rotate(0)}
+.kann.on .klb{opacity:1;transform:scale(1) rotate(-3deg)}
+.kann.on .ktag{opacity:1;transform:rotate(4deg)}
+.kplay{position:absolute;z-index:9;left:50%;top:50%;translate:-50% -50%;display:inline-flex;align-items:center;gap:10px;min-height:58px;padding:0 26px;border:3px solid var(--ink);border-radius:999px;background:var(--hi);color:var(--ink);font-weight:800;font-size:18px;box-shadow:0 0 0 6px rgba(255,225,77,.25),0 0 60px rgba(255,225,77,.55);animation:breathe 1.6s ease-in-out infinite;white-space:nowrap}
 .kplay svg{width:20px;height:20px}
 .kplay[hidden]{display:none}
 .kfs{position:absolute;z-index:9;right:4%;bottom:5%;width:42px;height:42px;border-radius:10px;border:2.5px solid var(--ink);background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:3px 3px 0 var(--ink)}
@@ -400,6 +413,9 @@ body.on .mini{animation-play-state:running}
       <div class="kworld" id="kWorld"></div>
       <div class="kvig"></div>
       <div class="kflash" id="kFlash"></div>
+      <div class="kdark" id="kDark"></div>
+      <div class="klight" id="kLight"></div>
+      <div class="kstreak" id="kStreak"></div>
       <div class="ksong"><i class="kdisc"></i><div><small>♪ Now playing</small><b id="kSong">CAPTAIN-GEE V25 CHAMPIONSHIP THEME</b></div></div>
       <div class="kgcard"><canvas class="kgraph" id="kGraph" aria-hidden="true"></canvas></div>
       <div class="kly" id="kLy" aria-live="polite"></div>
@@ -1002,10 +1018,11 @@ function peel(gc, px, py){
 
 /* ---- KENANGAN: kamera terbang di atas kolase + lirik tempelan ---- */
 const ken = $("#ken"), kWorld = $("#kWorld"), kFlash = $("#kFlash"), kLy = $("#kLy");
+const kDark = $("#kDark"), kLight = $("#kLight"), kStreak = $("#kStreak");
 const kG = $("#kGraph"), kgx = kG.getContext("2d");
 let KCFG = {judul: "CAPTAIN-GEE V25 CHAMPIONSHIP THEME", file: "", lirik: [], lrc: ""};
-let LY = [], kT0 = performance.now(), kSi = -1, kLi = -2, kRaf = 0, galVis = false, themeOn = false, lastTc = 0;
-const D = 4.4, MOVE = 1.6;
+let LY = [], kT0 = 0, kSi = -1, kLi = -2, kRaf = 0, galVis = false, themeOn = false, lastTc = 0, kStarted = false, kStartWall = 0, kAct = -1;
+const D = 4.6, MOVE = 1.8;
 const KPAL = ["#ffe14d", "#1f3dff", "#ff6fae", "#76CC11", "#5865f2"];
 const PAL = [["#1f3dff","#ff6fae"],["#ff6fae","#ffe14d"],["#76CC11","#1f3dff"],["#ffe14d","#ff2e4d"],["#5865f2","#76CC11"]];
 function parseLyrics(){
@@ -1023,22 +1040,30 @@ fetch(ROOT + "music/kenangan.json", {cache: "no-store"}).then(r => r.ok ? r.json
   if (!j) return; KCFG = {...KCFG, ...j}; parseLyrics(); $("#kSong").textContent = String(KCFG.judul || "");
 }).catch(() => {});
 const themeSrc = () => KCFG.file ? ROOT + "music/" + String(KCFG.file).replace(/^\/?(music\/)?/, "") : "";
+const onTheme = () => { const C = window.CG, c = C && C.cur(); return !!(C && c && themeSrc() && c.src === themeSrc()); };
 function kTime(){
-  const C = window.CG, c = C && C.cur();
-  if (themeOn && C && C.playing() && c && c.src === themeSrc()) return C.time();
+  if (!kStarted) return 0;
+  const C = window.CG;
+  if (themeOn && onTheme() && C.playing()) return C.time();
   return (performance.now() - kT0) / 1000;
 }
 
 /* dunia kolase besar yang "difilmkan" kamera */
-let KW = 0, KH = 0, kCams = [], kOver = {cx: 0, cy: 0, s: 1, r: 0};
+let KW = 0, KH = 0, kCams = [], kAnns = [], kOver = {cx: 0, cy: 0, s: 1, r: 0};
 const TORN = "polygon(0 4%,8% 0,20% 3%,34% 0,50% 4%,66% 0,80% 3%,100% 0,97% 30%,100% 55%,96% 80%,100% 100%,80% 97%,60% 100%,40% 96%,20% 100%,0 97%,3% 70%,0 45%,4% 20%)";
 const STAR = "polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)";
+const ARROWS = [
+  "M190 18 C 130 6, 70 30, 40 96 M40 96 L 34 66 M40 96 L 66 84",
+  "M10 20 C 70 0, 140 40, 160 100 M160 100 L 134 86 M160 100 L 166 70",
+  "M190 100 C 140 120, 60 100, 30 40 M30 40 L 28 70 M30 40 L 56 50",
+  "M10 104 C 60 120, 150 90, 172 30 M172 30 L 148 44 M172 30 L 180 58"
+];
 function kBuild(){
   KW = ken.clientWidth; KH = ken.clientHeight; if (!KW || !KH) return;
   kWorld.innerHTML = "";
-  const n = Math.max(1, photos.length), C = Math.round(Math.min(KH*.5, KW*(KW < 600 ? .62 : .34))), ch = C*1.25;
-  const cols = Math.max(1, Math.ceil(Math.sqrt(n*1.7))), rows = Math.ceil(n/cols), sx = C*1.32, sy = ch*1.1;
-  const WW = cols*sx + C*.6, WH = rows*sy + ch*.4;
+  const n = Math.max(1, photos.length), C = Math.round(Math.min(KH*.5, KW*(KW < 600 ? .46 : .3))), ch = C*1.25;
+  const cols = Math.max(1, Math.ceil(Math.sqrt(n*1.7))), rows = Math.ceil(n/cols), sx = C*2.05, sy = ch*1.32;
+  const WW = cols*sx + C*.8, WH = rows*sy + ch*.6;
   kWorld.style.width = WW + "px"; kWorld.style.height = WH + "px";
   for (let k = 0; k < n*3 + 5; k++) {
     const e = document.createElement("i"); e.className = "kscr";
@@ -1052,10 +1077,10 @@ function kBuild(){
     e.style.cssText = css + `left:${(rnd(k + 50)*WW - w/2).toFixed(0)}px;top:${(rnd(k + 60)*WH - h/2).toFixed(0)}px;width:${w.toFixed(0)}px;height:${h.toFixed(0)}px;rotate:${((rnd(k + 70) - .5)*70).toFixed(0)}deg;opacity:.9`;
     kWorld.append(e);
   }
-  kCams = [];
+  kCams = []; kAnns = [];
   (photos.length ? photos : [{}]).forEach((p, i) => {
     const col = i % cols, row = Math.floor(i / cols);
-    const x0 = C*.3 + col*sx + (rnd(i + 71) - .5)*C*.25 + (row % 2 ? sx*.18 : 0), y0 = ch*.2 + row*sy + (rnd(i + 81) - .5)*ch*.2;
+    const x0 = C*.45 + col*sx + (rnd(i + 71) - .5)*C*.2 + (row % 2 ? sx*.15 : 0), y0 = ch*.3 + row*sy + (rnd(i + 81) - .5)*ch*.15;
     const rot = (rnd(i + 91) - .5)*18;
     const c = document.createElement("div"); c.className = "kc glass";
     c.style.cssText = `left:${x0.toFixed(0)}px;top:${y0.toFixed(0)}px;width:${C}px;rotate:${rot.toFixed(1)}deg`;
@@ -1064,16 +1089,36 @@ function kBuild(){
     if (src) { ph.className = "kph"; ph.style.backgroundImage = `url("${src}")`; }
     else { ph.className = "kph ph"; const pc = PAL[i % PAL.length]; ph.style.setProperty("--k1", pc[0]); ph.style.setProperty("--k2", pc[1]); ph.innerHTML = CAM; }
     c.append(tape, ph); kWorld.append(c);
-    const fit = Math.min(KH*.74/ch, KW*(KW < 600 ? .86 : .6)/C, 1.1);
-    kCams.push({cx: x0 + C/2, cy: y0 + ch/2, s: fit, r: -rot*.55 + (rnd(i + 99) - .5)*7});
+    // anotasi: panah + label judul + tag grup + percikan, di samping foto
+    const right = i % 2 === 0, low = (i >> 1) % 2 === 1, aw = C*.9, ah = C*.72, a = document.createElement("div"); a.className = "kann";
+    const ax = right ? x0 + C*.9 : x0 - aw + C*.1, ay = y0 + ch*(low ? .38 : .06);
+    a.style.cssText = `left:${ax.toFixed(0)}px;top:${ay.toFixed(0)}px;width:${aw.toFixed(0)}px;height:${ah.toFixed(0)}px;font-size:${(C*.09).toFixed(0)}px`;
+    let path = low ? "M186 96 C 140 118, 60 104, 22 56 M22 56 L 22 86 M22 56 L 50 60" : "M186 24 C 150 4, 70 10, 22 70 M22 70 L 22 40 M22 70 L 50 62";
+    if (!right) path = path.replace(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g, (m, x, y) => (200 - +x) + " " + y);
+    const spx = right ? 150 : 50, spy = low ? 106 : 2;
+    a.innerHTML = `<svg viewBox="0 0 200 120" preserveAspectRatio="none"><path d="${path}"/><path class="sp" d="M0 -14 l5 9 10 2 -7 7 2 10 -10 -5 -10 5 2 -10 -7 -7 10 -2z" transform="translate(${spx} ${spy}) scale(1.1)"/></svg>`;
+    const lb = document.createElement("span"); lb.className = "klb"; lb.textContent = p.judul || "Kenangan";
+    lb.style.cssText = (right ? "left:30%;" : "right:30%;") + (low ? "top:96%;" : "top:-22%;");
+    a.append(lb);
+    if (gkey(p)) { const tg = document.createElement("span"); tg.className = "ktag"; tg.textContent = gkey(p); tg.style.cssText = (right ? "left:40%;" : "right:40%;") + (low ? "top:38%;" : "top:62%;") + "font-size:.6em"; a.append(tg); }
+    kAnns.push(a);
+    const span = C*1.85, fit = Math.min(KH*.62/ch, KW*(KW < 600 ? .92 : .78)/span, 1.15);
+    kCams.push({cx: x0 + C/2 + (right ? C*.42 : -C*.42), cy: y0 + ch/2, s: fit, r: -rot*.5 + (rnd(i + 99) - .5)*6});
   });
+  kAnns.forEach(a => kWorld.append(a));
   kOver = {cx: WW/2, cy: WH/2, s: Math.min(KW/WW, KH/WH)*.92, r: -3};
+  kAct = -1;
 }
 const camAt = j => { const L = kCams.length, idx = ((j % (L + 1)) + (L + 1)) % (L + 1); return idx === 0 ? kOver : kCams[idx - 1]; };
+const idxAt = j => { const L = kCams.length; return ((j % (L + 1)) + (L + 1)) % (L + 1) - 1; };
 const easeIO = p => p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3)/2;
+const easeS = p => .5 - .5*Math.cos(Math.PI*p);
+// keadaan kamera di akhir "diam" sebuah adegan (supaya perpindahan nyambung, tidak patah)
+const camEnd = j => { const c = camAt(j); return {cx: c.cx, cy: c.cy, s: c.s*1.07, r: c.r + (j % 2 ? 1 : -1)*2.4}; };
 
 function kLyric(t){
   let i = -1; for (let j = 0; j < LY.length; j++) if (LY[j].t <= t) i = j; else break;
+  if (!kStarted) i = -1;
   if (i !== kLi) {
     kLi = i; kLy.innerHTML = "";
     if (i >= 0) LY[i].teks.split(/\s+/).filter(Boolean).forEach((w, j) => {
@@ -1090,27 +1135,61 @@ function kLyric(t){
   }
 }
 const kData = new Uint8Array(128), kHist = new Array(40).fill(0);
-let kW = 0, kH = 0, kPulse = 0;
+let kW = 0, kH = 0, kPulse = 0, kBassPrev = 0, kShake = 0;
 new ResizeObserver(() => { const r = kG.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5); kW = r.width; kH = r.height; kG.width = kW*d; kG.height = kH*d; kgx.setTransform(d,0,0,d,0,0); }).observe(kG);
+
+function kReset(){
+  // berhenti total: harus tekan Putar lagi, mulai dari awal
+  const C = window.CG;
+  if (themeOn && C && onTheme() && C.playing()) C.toggle();
+  themeOn = false; kStarted = false; kSi = -1; kLi = -2; kAct = -1;
+  kAnns.forEach(a => a.classList.remove("on"));
+  kLy.innerHTML = ""; kDark.style.opacity = 1; kLight.style.opacity = 0; kStreak.style.opacity = 0;
+  kWorld.style.filter = "none"; $("#kPlay").hidden = false;
+}
 function kLoop(now){
   if (mode !== "ken" || !galVis) { kRaf = 0; return; }
   kRaf = requestAnimationFrame(kLoop);
-  if (!kCams.length) return;
+  if (!kCams.length || !kStarted) return;
   const C = window.CG, an = C && C.an && C.an(), live = an && C.playing();
+  if (themeOn && C && !onTheme()) { kReset(); return; }
   if (live) an.getByteFrequencyData(kData);
   const bass = live ? (kData[1] + kData[2] + kData[3] + kData[4]) / 1020 : .2 + .15*Math.max(0, Math.sin(now/260));
-  kPulse += (Math.pow(bass, 2) - kPulse) * .3;
+  if (bass - kBassPrev > .07 && bass > .55) kShake = Math.min(1, kShake + .6);
+  kBassPrev += (bass - kBassPrev) * .5;
+  kPulse += (Math.pow(bass, 2) - kPulse) * .12;
+  kShake *= .9;
   const t = Math.max(0, kTime()), si = Math.floor(t / D), lt = t - si*D;
-  const a = camAt(si - 1), b = camAt(si), e = easeIO(Math.min(1, lt / MOVE)), hold = Math.max(0, lt - MOVE) / (D - MOVE);
-  const dip = (a === b) ? 0 : Math.sin(Math.PI*e) * .32;
-  const cx = a.cx + (b.cx - a.cx)*e, cy = a.cy + (b.cy - a.cy)*e;
-  let s = (a.s + (b.s - a.s)*e) * (1 - dip) * (1 + .06*hold) * (1 + kPulse*.03);
-  const r = a.r + (b.r - a.r)*e + (si % 2 ? 1 : -1) * 2.2 * hold;
-  kWorld.style.transform = `translate(${(KW/2).toFixed(1)}px,${(KH/2).toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(4)}) translate(${(-cx).toFixed(1)}px,${(-cy).toFixed(1)}px)`;
-  kFlash.style.opacity = (lt > MOVE && lt < MOVE + .18 ? .38*(1 - (lt - MOVE)/.18) : 0).toFixed(3);
+  // kamera: dari akhir adegan sebelumnya -> titik tiba adegan ini -> diam sambil mendekat pelan
+  const a = si > 0 ? camEnd(si - 1) : camAt(0), b = camAt(si);
+  const e = easeIO(Math.min(1, lt / MOVE)), hold = easeS(Math.max(0, lt - MOVE) / (D - MOVE));
+  const far = Math.hypot(b.cx - a.cx, b.cy - a.cy) > 4;
+  const dip = far ? Math.sin(Math.PI*e) * .3 : 0;
+  let cx = a.cx + (b.cx - a.cx)*e, cy = a.cy + (b.cy - a.cy)*e;
+  let s = (a.s + (b.s - a.s)*e) * (1 - dip) * (1 + .07*hold) * (1 + kPulse*.02);
+  let r = a.r + (b.r - a.r)*e + (si % 2 ? 1 : -1) * 2.4 * hold;
+  // intro: dari gelap, cahaya, zoom masuk dengan blur dan guncangan
+  const iT = (now - kStartWall) / 1000, intro = Math.max(0, 1 - iT/1.9);
+  s *= 1 + .9*intro*intro;
+  const shakeAmp = 22*intro*intro + 7*kShake + 1.6;
+  const nx = Math.sin(now*.011)*.55 + Math.sin(now*.027 + 1.3)*.3 + Math.sin(now*.0021)*.15;
+  const ny = Math.sin(now*.013 + 2.1)*.55 + Math.sin(now*.023 + .4)*.3 + Math.sin(now*.0017 + 3)*.15;
+  const sxp = nx*shakeAmp, syp = ny*shakeAmp; r += nx*(3*intro + kShake*.8);
+  const mb = Math.min(7, 9*Math.pow(intro, 1.4) + (far ? 3.2*Math.sin(Math.PI*e) : 0));
+  kWorld.style.filter = mb > .25 ? `blur(${mb.toFixed(2)}px)` : "none";
+  kWorld.style.transform = `translate(${(KW/2 + sxp).toFixed(1)}px,${(KH/2 + syp).toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(4)}) translate(${(-cx).toFixed(1)}px,${(-cy).toFixed(1)}px)`;
+  kDark.style.opacity = Math.max(0, Math.min(1, 1 - (iT - .15)/.9)).toFixed(3);
+  kLight.style.opacity = (iT < 1.8 ? Math.sin(Math.PI*Math.min(1, iT/1.8))*.9 : 0).toFixed(3);
+  const sk = Math.min(1, Math.max(0, (iT - .2)/.9));
+  kStreak.style.opacity = sk > 0 && sk < 1 ? (Math.sin(Math.PI*sk)*.9).toFixed(3) : "0";
+  kStreak.style.transform = `translateX(${(-120 + sk*300).toFixed(1)}%) skewX(-20deg)`;
+  kFlash.style.opacity = (lt > MOVE && lt < MOVE + .18 ? .35*(1 - (lt - MOVE)/.18) : 0).toFixed(3);
+  // anotasi menyala saat kamera tiba di foto
+  const act = lt > MOVE*.75 ? idxAt(si) : -2;
+  if (act !== kAct) { kAct = act; kAnns.forEach((el, i) => el.classList.toggle("on", i === act)); }
   kLyric(t);
-  if (now - lastTc > 150) { lastTc = now; $("#kPlay").hidden = !!(C && C.playing() && (themeOn || !themeSrc())); }
-  if (kW) {
+  if (kW && now - lastTc > 16) {
+    lastTc = now;
     kgx.clearRect(0, 0, kW, kH);
     kHist.push(kPulse); kHist.shift();
     const n = 14, bw = kW / n;
@@ -1129,13 +1208,15 @@ $("#kPlay").addEventListener("click", () => {
   const C = window.CG; if (!C) return;
   if (themeSrc()) { themeOn = true; C.playTrack({type: "file", src: themeSrc(), judul: String(KCFG.judul || "Kenangan"), artis: "CAPTAIN - GEE"}); }
   else if (!C.playing()) C.toggle();
-  kT0 = performance.now(); kSi = -1; kLi = -2;
+  kStarted = true; kT0 = kStartWall = performance.now(); kSi = -1; kLi = -2; kAct = -1;
+  $("#kPlay").hidden = true;
+  if (!kRaf && galVis) kRaf = requestAnimationFrame(kLoop);
 });
 $("#kFs").addEventListener("click", () => {
   try { if (document.fullscreenElement) document.exitFullscreen(); else board.requestFullscreen().catch(() => {}); } catch (_) {}
 });
 document.addEventListener("fullscreenchange", () => { if (document.fullscreenElement) board.style.height = "100%"; setTimeout(layout, 60); });
-new IntersectionObserver(es => { galVis = es[0].isIntersecting; if (galVis && mode === "ken" && !kRaf) kRaf = requestAnimationFrame(kLoop); }).observe(board);
+new IntersectionObserver(es => { galVis = es[0].isIntersecting; if (!galVis && kStarted) kReset(); if (galVis && mode === "ken" && !kRaf) kRaf = requestAnimationFrame(kLoop); }, {threshold: .25}).observe(board);
 
 function layout(){
   if (mode === "kol") layoutKol();
@@ -1161,9 +1242,10 @@ function render(){
   requestAnimationFrame(layout);
   $("#galNote").textContent = photos.length && photos[0].ph ? "Contoh tampilan — foto belum diunggah." :
     (mode === "kol" ? "Tekan tahan foto buat nyabut selotip, geser ke samping buat muter, ketuk buat lihat besar." : "");
-  if (mode === "ken") { kSi = -1; kLi = -2; if (!kRaf && galVis) kRaf = requestAnimationFrame(kLoop); }
+  if (mode === "ken") { kSi = -1; kLi = -2; kAct = -1; if (!kRaf && galVis) kRaf = requestAnimationFrame(kLoop); }
 }
 function setMode(m){
+  if (kStarted) kReset();
   mode = m; $("#mKol").setAttribute("aria-pressed", m === "kol"); $("#mKen").setAttribute("aria-pressed", m === "ken"); render();
 }
 $("#mKol").addEventListener("click", () => setMode("kol"));
