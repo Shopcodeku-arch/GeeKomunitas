@@ -970,34 +970,43 @@ function peel(gc, px, py){
   requestAnimationFrame(follow);
   // jatuh (gravitasi) lalu naik halus ke tempat asal
   function fall(){
-    // melayang turun seperti kertas: kecepatan dibatasi, berayun kiri-kanan, sedikit membalik 3D
-    let t0 = performance.now(), last = t0, fvy = Math.max(-3, Math.min(3, vy*.4)), fvx = Math.max(-5, Math.min(5, vx*.35));
-    const ph = rnd(s.i + 5)*6.28, base = s.baseRot, amp = 1.4 + rnd(s.i + 9)*.8;
+    // melayang turun pelan, lalu angin membawanya ke tempat asal, lalu terpasang halus
+    let last = performance.now(), t0 = last, fvx = Math.max(-4, Math.min(4, vx*.3)), fvy = Math.max(-3, Math.min(3, vy*.3));
+    const ph = rnd(s.i + 5)*6.28, base = s.baseRot;
     const step = now => {
       const dt = Math.min(2.5, (now - last)/16.67); last = now;
-      const el = (now - t0)/1000, sw = Math.sin(el*2.4 + ph), cw2 = Math.cos(el*2.4 + ph);
-      fvy += .07*dt; if (fvy > 1.5) fvy += (1.5 - fvy)*.1*dt;
-      fvx *= Math.pow(.97, dt);
-      x += (fvx + sw*amp)*dt;
-      y += fvy*dt*(1 - Math.abs(sw)*.45);
-      s.rot = base + sw*24; s.tx = cw2*22; s.ty = sw*14; s.sc += (1.04 - s.sc)*.05*dt;
+      const el = (now - t0)/1000, r = cin.getBoundingClientRect(), tx = r.left + s.x, ty = r.top + s.y;
+      const dx = tx - x, dy = ty - y, dist = Math.hypot(dx, dy);
+      const near = Math.min(1, dist/240), vmax = Math.max(.7, Math.min(3, dist/100)), pull = Math.min(1, el/1.4);
+      const sw = Math.sin(el*2.1 + ph), cw2 = Math.cos(el*2.1 + ph);
+      // turun pelan (atau naik terbawa angin kalau tempatnya di atas)
+      const wantVy = Math.sign(dy) * Math.min(vmax, Math.abs(dy)*.025 + .45) * (1 - Math.abs(sw)*.35);
+      fvy += (wantVy - fvy) * .035*dt;
+      // ayunan kiri-kanan + tarikan angin ke tempatnya
+      const wantVx = dx*.011*pull + sw*1.5*near;
+      fvx += (wantVx - fvx) * .045*dt;
+      fvx = Math.max(-vmax*1.4, Math.min(vmax*1.4, fvx));
+      x += fvx*dt; y += fvy*dt;
+      s.rot = base + sw*22*near + fvx*2.2; s.tx = cw2*20*near; s.ty = sw*12*near;
+      s.sc += ((1.02 + .04*near) - s.sc) * .05*dt;
       gc.style.left = x + "px"; gc.style.top = y + "px"; apply(gc);
-      if (el < 1.9 && y < innerHeight - 60) requestAnimationFrame(step); else requestAnimationFrame(home);
+      if ((dist < 16 && el > .8) || el > 10) settle(); else requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   }
-  function home(){
-    let last = performance.now();
+  function settle(){
+    // terpasang pelan-pelan
+    const fx = x, fy = y, fr = s.rot, ftx = s.tx, fty = s.ty, fs = s.sc, t0 = performance.now(), dur = 900;
+    const ease = p => p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3)/2;
     const step = now => {
-      const dt = Math.min(2.5, (now - last) / 16.67); last = now;
-      const r = cin.getBoundingClientRect(), tx = r.left + s.x, ty = r.top + s.y, k = 1 - Math.pow(1 - .065, dt);
-      s.tx += (0 - s.tx)*k; s.ty += (0 - s.ty)*k;
-      x += (tx - x)*k; y += (ty - y)*k;
-      let dr = ((s.baseRot - s.rot) % 360 + 540) % 360 - 180; s.rot += dr*k; s.sc += (1 - s.sc)*k;
+      const p = Math.min(1, (now - t0)/dur), e = ease(p), r = cin.getBoundingClientRect();
+      x = fx + (r.left + s.x - fx)*e; y = fy + (r.top + s.y - fy)*e;
+      let dr = ((s.baseRot - fr) % 360 + 540) % 360 - 180;
+      s.rot = fr + dr*e; s.tx = ftx*(1 - e); s.ty = fty*(1 - e);
+      s.sc = fs + (1 - fs)*e + Math.sin(p*Math.PI)*.015;
       gc.style.left = x + "px"; gc.style.top = y + "px"; apply(gc);
-      if (Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(dr) + Math.abs(s.tx) > .8) { requestAnimationFrame(step); return; }
-      s.tx = s.ty = 0;
-      s.rot = s.baseRot; s.sc = 1; s.lift = false;
+      if (p < 1) { requestAnimationFrame(step); return; }
+      s.rot = s.baseRot; s.sc = 1; s.tx = s.ty = 0; s.lift = false;
       ghost.remove(); cin.append(gc);
       gc.style.left = s.x + "px"; gc.style.top = s.y + "px"; gc.style.zIndex = ++topZ;
       gc.classList.remove("peeled"); gc.classList.add("restick"); apply(gc);
