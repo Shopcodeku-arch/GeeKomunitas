@@ -56,7 +56,7 @@ body.in .rise{opacity:1;transform:none}
 
 
 <style>
-.top{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(5vw,16px,calc((100vw - 1180px)/2 + 5vw));background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.top{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(5vw,16px,calc((100vw - 1180px)/2 + 5vw));background:color-mix(in srgb,var(--bg) 94%,transparent)}
 .tag{font-family:"Archivo Black",sans-serif;font-size:15px}
 .tog{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 18px 0 8px;border:3px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);font-weight:800;font-size:15px;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s,background .2s}
 .tog:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
@@ -128,7 +128,7 @@ body.on .arm{rotate:0deg}
 .intro{text-align:center;margin-bottom:8px}
 .intro h1{font-size:clamp(40px,10vw,64px);display:flex;flex-wrap:wrap;justify-content:center;column-gap:.25em}
 .intro h1 .w{display:inline-flex}
-.intro h1 span span{display:inline-block;will-change:transform}
+.intro h1 span span{display:inline-block}
 .tagl{margin:10px auto 0;font-size:17px;max-width:34ch;opacity:.92}
 @media(min-width:860px){
   .intro{text-align:start;margin-bottom:14px}
@@ -283,7 +283,6 @@ body.on .mini{animation-play-state:running}
 </section>
 
 <style>
-@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 .gal{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:clamp(40px,6vw,80px) max(5vw,16px) clamp(40px,5vw,64px)}
 .galhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
 .galhead h2{font-size:clamp(34px,6vw,52px)}
@@ -291,8 +290,8 @@ body.on .mini{animation-play-state:running}
 .mode{display:inline-flex;border:3px solid var(--ink);border-radius:999px;background:#fff;box-shadow:4px 4px 0 var(--ink);padding:4px;gap:4px}
 .mode button{min-height:42px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-weight:800}
 .mode button[aria-pressed=true]{background:var(--hi)}
-.board{position:relative;border:3px solid var(--ink);border-radius:26px;box-shadow:10px 10px 0 var(--ink);overflow:hidden;color:var(--ink);min-height:420px;transition:height .5s cubic-bezier(.3,1.2,.5,1);
-  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .11 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),repeating-linear-gradient(0deg,transparent 0 31px,rgba(31,61,255,.08) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(31,61,255,.08) 31px 32px),#f4f1ea}
+.board{position:relative;contain:layout paint;border:3px solid var(--ink);border-radius:26px;box-shadow:10px 10px 0 var(--ink);overflow:hidden;color:var(--ink);min-height:420px;transition:height .5s cubic-bezier(.3,1.2,.5,1);
+  background:repeating-linear-gradient(0deg,transparent 0 31px,rgba(31,61,255,.08) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(31,61,255,.08) 31px 32px),#f4f1ea}
 .scr{position:absolute;pointer-events:none;z-index:0}
 .scr.c1{width:42%;aspect-ratio:1;border-radius:50%;background:var(--hi);left:-8%;top:-10%}
 .scr.c2{width:34%;height:46%;background:var(--bg);right:-4%;top:22%;rotate:8deg;clip-path:polygon(0 4%,8% 0,20% 3%,34% 0,50% 4%,66% 0,80% 3%,100% 0,97% 30%,100% 55%,96% 80%,100% 100%,80% 97%,60% 100%,40% 96%,20% 100%,0 97%,3% 70%,0 45%,4% 20%)}
@@ -305,16 +304,16 @@ body.on .mini{animation-play-state:running}
 .gc{position:absolute;width:var(--cw,220px);perspective:900px;touch-action:pan-y;cursor:grab;transition:left .6s cubic-bezier(.3,1.2,.5,1),top .6s cubic-bezier(.3,1.2,.5,1),opacity .4s;outline:none}
 .gc:focus-visible .front{outline:3px solid var(--ink);outline-offset:4px}
 .gc.drag{cursor:grabbing}
-.gin{position:relative;transform-style:preserve-3d;will-change:transform}
+.gin{position:relative;transform-style:preserve-3d;transition:transform .12s ease-out}
+.gc.drag .gin,.gc.spin .gin{transition:none}
 .face{position:relative;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:10px 10px 12px}
 .back{position:absolute;inset:0;transform:rotateY(180deg);display:grid;place-content:center;justify-items:center;text-align:center;gap:6px;padding:18px}
 .back b{font-family:"Permanent Marker",Archivo,sans-serif;font-size:22px;line-height:1.15}
 .back small{font-weight:800;opacity:.7}
 .back span{font-size:13px;opacity:.7}
-.glass{border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.14) 45%,rgba(255,255,255,.34));-webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -12px 26px rgba(255,255,255,.22),inset 10px 0 20px rgba(255,255,255,.14),0 18px 34px rgba(11,11,15,.28)}
-.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--a),rgba(255,255,255,.95),rgba(120,200,255,.65),rgba(255,225,77,.75),rgba(255,120,200,.6),rgba(255,255,255,.95));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rim 6s linear infinite}
-@keyframes rim{to{--a:360deg}}
-.glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,30%) var(--gy,15%),rgba(255,255,255,.75),transparent 46%);mix-blend-mode:soft-light;opacity:.9}
+.glass{border-radius:22px;border:2px solid rgba(255,255,255,.95);background:linear-gradient(225deg,rgba(159,216,255,.4),transparent 35%),linear-gradient(45deg,rgba(255,163,209,.32),transparent 38%),linear-gradient(135deg,rgba(255,255,255,.8),rgba(255,255,255,.38) 45%,rgba(255,255,255,.66));box-shadow:inset 0 1px 0 #fff,inset 0 -10px 20px rgba(255,255,255,.35),0 12px 22px rgba(11,11,15,.25)}
+.glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,30%) var(--gy,15%),rgba(255,255,255,.75),transparent 46%);opacity:0;transition:opacity .2s}
+.gc:hover .glare,.lbc:hover .glare{opacity:.55}
 .tape{position:absolute;top:-13px;left:50%;width:46%;height:26px;translate:-50% 0;rotate:-4deg;background:rgba(255,225,77,.78);z-index:2;clip-path:polygon(0 8%,6% 0,12% 10%,18% 0,82% 0,88% 10%,94% 0,100% 8%,100% 92%,94% 100%,88% 90%,82% 100%,18% 100%,12% 90%,6% 100%,0 92%)}
 .ph{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.35)}
 .ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
@@ -324,10 +323,11 @@ body.on .mini{animation-play-state:running}
 .ring-wrap{position:relative;z-index:1;display:grid;place-items:center;perspective:1100px;touch-action:pan-y;cursor:grab;overflow:hidden}
 .ring{position:relative;transform-style:preserve-3d}
 .ring .gc{left:0;top:0;cursor:pointer;transition:none}
-.ring .glass{background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(255,255,255,.82) 45%,rgba(255,255,255,.92))}
+.ring .glass{background:linear-gradient(225deg,rgba(159,216,255,.4),transparent 35%),linear-gradient(135deg,rgba(255,255,255,.96),rgba(255,255,255,.84) 45%,rgba(255,255,255,.93))}
 .ring .ph{background:#f4f1ea}
+.ring .glass{box-shadow:none}.ring .back{display:none}.ring .gin{transform-style:flat;transition:none}
 .galnote{margin:16px 0 0;font-size:14px;opacity:.85;text-align:center}
-.lb{position:fixed;inset:0;z-index:40;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:20px;background:rgba(8,14,60,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);perspective:1200px}
+.lb{position:fixed;inset:0;z-index:40;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:20px;background:rgba(8,14,60,.9);perspective:1200px}
 .lb[hidden]{display:none}
 .lbc{position:relative;justify-self:center;width:min(86vw,460px);padding:12px 12px 14px;color:var(--ink);transition:transform .15s;transform-style:preserve-3d;animation:pop .45s cubic-bezier(.3,1.4,.5,1)}
 @keyframes pop{from{transform:scale(.7) rotateY(-30deg);opacity:0}}
@@ -367,7 +367,7 @@ body.on .mini{animation-play-state:running}
 </div>
 
 <style>
-.adm{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(8,14,60,.75);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.adm{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(8,14,60,.9)}
 .adm[hidden]{display:none}
 .admbox{position:relative;width:min(100%,560px);max-height:90vh;overflow-y:auto;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:24px;box-shadow:8px 8px 0 var(--ink);padding:24px}
 .admbox h3{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:26px;margin:0 0 6px}
@@ -652,7 +652,7 @@ const letters = [...title.querySelectorAll(".w span")];
 const cv = $("#viz"), cx = cv.getContext("2d"), rec = $("#rec"), bars = [...document.querySelectorAll("#eq b")];
 let W = 0, H = 0;
 const roV = new ResizeObserver(() => {
-  const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+  const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5);
   W = r.width; H = r.height; cv.width = W*d; cv.height = H*d; cx.setTransform(d,0,0,d,0,0);
 });
 roV.observe(cv);
@@ -660,10 +660,10 @@ roV.observe(cv);
 // partikel latar
 const bg = $("#bgfx"), bx = bg.getContext("2d");
 let BW = 0, BH = 0;
-const fitBg = () => { const d = devicePixelRatio || 1; BW = innerWidth; BH = innerHeight; bg.width = BW*d; bg.height = BH*d; bx.setTransform(d,0,0,d,0,0); };
+const fitBg = () => { const d = Math.min(devicePixelRatio || 1, 1.5); BW = innerWidth; BH = innerHeight; bg.width = BW*d; bg.height = BH*d; bx.setTransform(d,0,0,d,0,0); };
 fitBg(); addEventListener("resize", fitBg);
 const reduce = false;
-const P = Array.from({length: 38}, (_, i) => ({
+const P = Array.from({length: innerWidth < 700 ? 16 : 26}, (_, i) => ({
   x: Math.random(), y: Math.random(), r: 1.5 + Math.random()*3.5,
   s: .00012 + Math.random()*.00035, ph: Math.random()*6.28, k: i % 5
 }));
@@ -674,11 +674,13 @@ function note(x, y, z){
 
 const N = 72, data = new Uint8Array(128), sm = new Float32Array(N);
 const hi = "#ffe14d";
-let pulse = 0, last = 0;
+let pulse = 0, last = 0, heroVis = true, lettersIdle = false;
+new IntersectionObserver(es => heroVis = es[0].isIntersecting).observe($(".player"));
 function frame(ts){
   requestAnimationFrame(frame);
-  const dt = Math.min(50, ts - last || 16); last = ts;
   const on = playing && A.an;
+  if (!on && ts - last < 33) return;
+  const dt = Math.min(50, ts - last || 16); last = ts;
   if (on) A.an.getByteFrequencyData(data);
   const bass = on ? (data[1]+data[2]+data[3]+data[4])/1020 : 0;
   pulse += (Math.pow(bass, 2.2) - pulse) * .35;
@@ -697,7 +699,7 @@ function frame(ts){
   bx.globalAlpha = 1;
 
   // equalizer di bawah piringan
-  if (W) {
+  if (W && heroVis) {
     cx.clearRect(0, 0, W, H);
     const n = W < 340 ? 28 : 40, gap = 3, bw = (W - gap*(n-1))/n, mid = H/2;
     cx.fillStyle = hi;
@@ -712,12 +714,13 @@ function frame(ts){
       cx.fill();
     }
   }
-  rec.style.transform = `scale(${1 + pulse*.03})`;
-  if (!reduce) letters.forEach((l, i) => {
-    const y = on ? -Math.max(0, Math.sin(ts/180 - i*.55)) * pulse * 16 : Math.sin(ts/900 - i*.4) * 1.5;
-    l.style.transform = `translateY(${y.toFixed(1)}px)`;
-  });
-  bars.forEach((b, i) => b.style.height = (on ? 4 + (data[3 + i*9]/255)*12 : 4) + "px");
+  if (on && heroVis) {
+    rec.style.transform = `scale(${1 + pulse*.03})`;
+    letters.forEach((l, i) => l.style.transform = `translateY(${(-Math.max(0, Math.sin(ts/180 - i*.55)) * pulse * 16).toFixed(1)}px)`);
+    lettersIdle = false;
+  } else if (!lettersIdle) { letters.forEach(l => l.style.transform = ""); rec.style.transform = ""; lettersIdle = true; }
+  if (on) bars.forEach((b, i) => b.style.height = (4 + (data[3 + i*9]/255)*12) + "px");
+  else if (bars[0].style.height !== "4px") bars.forEach(b => b.style.height = "4px");
 }
 requestAnimationFrame(frame);
 
@@ -807,10 +810,11 @@ function bindKol(gc){
   const up = e => {
     if (!down) return; down = false; gc.classList.remove("drag");
     if (!moved) { openLb(s.i); return; }
+    gc.classList.add("spin");
     const step = () => {
       if (Math.abs(s.vel) > .35) { s.spin += s.vel; s.vel *= .955; apply(gc); raf = requestAnimationFrame(step); return; }
       const target = Math.round(s.spin/180)*180; s.spin += (target - s.spin)*.14; apply(gc);
-      if (Math.abs(target - s.spin) > .3) raf = requestAnimationFrame(step); else { s.spin = target; apply(gc); }
+      if (Math.abs(target - s.spin) > .3) raf = requestAnimationFrame(step); else { s.spin = target; apply(gc); gc.classList.remove("spin"); }
     };
     raf = requestAnimationFrame(step);
   };
@@ -831,8 +835,10 @@ function layoutRing(){
   ringWrap.style.perspectiveOrigin = "50% 45%";
   cards.forEach((c, i) => { c.style.transform = `rotateY(${i*360/n}deg) translateZ(${R}px)`; c._s.sc = 1; c._s.tx = c._s.ty = 0; c._s.spin = 0; apply(c); });
 }
+let galVis = false;
+new IntersectionObserver(es => { galVis = es[0].isIntersecting; if (galVis && mode === "ring") { cancelAnimationFrame(ringRaf); ringRaf = requestAnimationFrame(ringLoop); } }).observe(board);
 function ringLoop(t){
-  if (mode !== "ring") return;
+  if (mode !== "ring" || !galVis) return;
   if (!rdown) { if (Math.abs(avel) > .02) { ang += avel; avel *= .95; } else if (t > idleT) ang += .12; }
   ring.style.transform = `translateZ(${-R}px) rotateX(-6deg) rotateY(${ang}deg)`;
   ringRaf = requestAnimationFrame(ringLoop);
@@ -857,7 +863,8 @@ function setMode(m){
 }
 $("#mKol").addEventListener("click", () => setMode("kol"));
 $("#mRing").addEventListener("click", () => setMode("ring"));
-new ResizeObserver(() => { if (!cards.length) return; mode === "kol" ? layoutKol() : layoutRing(); }).observe(board);
+let lastBW = 0;
+new ResizeObserver(() => { const w = board.clientWidth; if (!cards.length || w === lastBW) return; lastBW = w; mode === "kol" ? layoutKol() : layoutRing(); }).observe(board);
 
 /* ---- lightbox ---- */
 const lb = $("#lb"), lbc = $("#lbc"); let li = 0;
