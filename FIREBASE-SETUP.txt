@@ -57,11 +57,21 @@ service cloud.firestore {
 
 6) UPLOAD WEBSITE & MASUK ADMIN
    - Upload folder ke Netlify / GitHub Pages seperti biasa.
-   - Buka website, scroll ke paling bawah, klik tombol "Admin"
-     (atau buka alamat website + #admin, mis. captaingee.netlify.app/#admin).
+   - Panel admin TIDAK ada tombolnya di website (disembunyikan).
+     Buka langsung alamat:  alamat-website-kamu/panel/admin
+     contoh: captaingee.netlify.app/panel/admin
+   - File panel/admin/index.html di folder ini yang membuat alamat itu bisa dibuka.
+     Jangan dihapus, dan kalau index.html utama diubah, salin juga ke sana.
    - Login -> pilih foto (bisa banyak) -> isi judul -> "Upload ke galeri".
    - Di daftar admin kamu bisa ganti judul, naik/turunkan urutan, dan hapus foto.
    - Foto langsung muncul di galeri semua pengunjung tanpa perlu upload ulang website.
 
 Kalau login gagal: cek langkah 3 & 4. Kalau upload gagal: cek Rules di langkah 5
 (email di Rules harus sama persis dengan email akun admin).
+
+7) GRUP KOLASE (judul di dalam papan)
+   - Saat upload, isi kolom "Grup / judul kolase" (mis. Masa lalu, Masa sekarang, 2025).
+   - Foto dengan grup yang sama dikumpulkan di bawah judul grup itu di papan kolase.
+   - Di daftar admin, tiap foto punya kolom grup sendiri untuk dipindah ke grup lain.
+   - Bagian "Grup kolase" di panel admin untuk mengganti nama grup sekaligus.
+   - Urutan grup mengikuti urutan foto: grup yang fotonya paling atas tampil duluan.
