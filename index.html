@@ -57,7 +57,7 @@ body.in .rise{opacity:1;transform:none}
 
 
 <style>
-.top{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(5vw,16px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.top{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(5vw,16px,calc((100vw - 1180px)/2 + 5vw));background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .tag{font-family:"Archivo Black",sans-serif;font-size:15px}
 .tog{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 18px 0 8px;border:3px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);font-weight:800;font-size:15px;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s,background .2s}
 .tog:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
@@ -88,7 +88,7 @@ body.in .rise{opacity:1;transform:none}
 <a class="ticker" href="https://sociabuzz.com/gee2nious_/tribe" target="_blank" rel="noopener" aria-label="Donate lewat SociaBuzz"><div><span>BERI DUKUNGAN ✦ DONATE LEWAT SOCIABUZZ ✦ SUPPORT CAPTAIN - GEE ✦ KETUK DI SINI BUAT DONASI ✦ BERI DUKUNGAN ✦ DONATE LEWAT SOCIABUZZ ✦ SUPPORT CAPTAIN - GEE ✦ KETUK DI SINI BUAT DONASI ✦ </span><span aria-hidden="true">BERI DUKUNGAN ✦ DONATE LEWAT SOCIABUZZ ✦ SUPPORT CAPTAIN - GEE ✦ KETUK DI SINI BUAT DONASI ✦ BERI DUKUNGAN ✦ DONATE LEWAT SOCIABUZZ ✦ SUPPORT CAPTAIN - GEE ✦ KETUK DI SINI BUAT DONASI ✦ </span></div></a>
 
 <style>
-.wrap{position:relative;z-index:1;display:grid;gap:clamp(24px,4vw,56px);max-width:1100px;margin:0 auto;padding:20px max(5vw,16px) 40px;align-items:center}
+.wrap{position:relative;z-index:1;display:grid;gap:clamp(24px,5vw,72px);max-width:1180px;margin:0 auto;padding:20px max(5vw,16px) 40px;align-items:center}
 @media(min-width:860px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:calc(100vh - 120px)}}
 .hero{display:grid;justify-items:center;text-align:center}
 .player{width:min(88vw,400px);display:grid;justify-items:center;gap:14px}
@@ -126,10 +126,18 @@ body.on .arm{rotate:0deg}
 .big:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
 .big svg{width:28px;height:28px}
 .big .i-stop{display:none}body.on .big .i-stop{display:block}body.on .big .i-play{display:none}
-.hero h1{font-size:clamp(40px,10vw,64px);margin-top:22px;display:flex;flex-wrap:wrap;justify-content:center;column-gap:.25em}
-.hero h1 .w{display:inline-flex}
-.hero h1 span span{display:inline-block;will-change:transform}
-.hero p{margin:10px 0 0;font-size:17px;max-width:34ch;opacity:.92}
+.intro{text-align:center;margin-bottom:8px}
+.intro h1{font-size:clamp(40px,10vw,64px);display:flex;flex-wrap:wrap;justify-content:center;column-gap:.25em}
+.intro h1 .w{display:inline-flex}
+.intro h1 span span{display:inline-block;will-change:transform}
+.tagl{margin:10px auto 0;font-size:17px;max-width:34ch;opacity:.92}
+@media(min-width:860px){
+  .intro{text-align:start;margin-bottom:14px}
+  .intro h1{justify-content:flex-start;flex-wrap:nowrap;white-space:nowrap;font-size:clamp(40px,3.9vw,60px)}
+  .tagl{margin-inline:0;font-size:18px;max-width:40ch}
+  .note{text-align:start}
+  .player{padding:28px 28px 22px;border-radius:30px;background:rgba(0,0,0,.16);border:2px solid rgba(255,255,255,.14);width:min(100%,440px)}
+}
 </style>
 <main class="wrap">
   <section class="hero">
@@ -148,12 +156,10 @@ body.on .arm{rotate:0deg}
       </div>
       <details class="pl"><summary>Daftar lagu</summary><ol id="plist"></ol></details>
     </div>
-    <h1 class="rise" id="title" style="transition-delay:.1s">CAPTAIN - GEE</h1>
-    <p class="rise" style="transition-delay:.18s">Tongkrongan online buat yang suka mabar, ngobrol sampai pagi, dan bikin konten bareng.</p>
   </section>
 
 <style>
-.links{display:grid;gap:18px;width:100%;max-width:480px;margin:0 auto}
+.links{display:grid;gap:18px;width:100%;max-width:520px;margin:0 auto}
 .lk{display:grid;grid-template-columns:56px minmax(0,1fr) 24px;align-items:center;gap:14px;min-height:80px;padding:12px 16px;border:3px solid var(--ink);border-radius:18px;background:var(--paper);color:var(--ink);text-decoration:none;box-shadow:6px 6px 0 var(--ink)}
 body.in .lk{transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .15s,box-shadow .15s}
 .lk:hover{transform:translate(-2px,-3px) rotate(-.6deg);box-shadow:9px 9px 0 var(--ink)}
@@ -186,6 +192,10 @@ body.in .fab{opacity:1;translate:0 0}
 .note{text-align:center;font-size:13px;opacity:.75;margin:4px 0 0}
 </style>
   <section class="links" aria-label="Link komunitas">
+    <div class="intro">
+      <h1 class="rise" id="title" style="transition-delay:.1s">CAPTAIN - GEE</h1>
+      <p class="rise tagl" style="transition-delay:.18s">Tongkrongan online buat yang suka mabar, ngobrol sampai pagi, dan bikin konten bareng.</p>
+    </div>
     <a class="lk main shine rise" style="transition-delay:.3s" href="https://discord.gg/CQmjp5t8fE" target="_blank" rel="noopener">
       <span class="ic"><svg viewBox="0 0 28 28" fill="currentColor"><path d="M7 7.5c2-1 4-1.6 5.2-1.7l.6 1.2a15 15 0 0 1 2.4 0l.6-1.2c1.2.1 3.2.7 5.2 1.7 2.3 3.4 3.2 7.6 2.9 12-1.9 1.5-3.9 2.4-5.6 2.8l-1.2-1.9c1-.3 1.9-.8 2.7-1.4-3.6 1.7-8 1.7-11.6 0 .8.6 1.7 1.1 2.7 1.4l-1.2 1.9c-1.7-.4-3.7-1.3-5.6-2.8-.3-4.4.6-8.6 2.9-12Z"/><circle cx="10.6" cy="14.6" r="1.9" fill="#5865f2"/><circle cx="17.4" cy="14.6" r="1.9" fill="#5865f2"/></svg></span>
       <span><b>Discord</b><small>Ngobrol, mabar, dan voice tiap malam</small></span>
@@ -211,7 +221,7 @@ body.in .fab{opacity:1;translate:0 0}
 .rv.seen{opacity:1;transform:none}
 .ticker.rev{background:#fff;color:var(--ink);rotate:1.5deg;margin:10px -10px 0}
 .ticker.rev div{animation-direction:reverse;animation-duration:28s}
-.join{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:clamp(48px,7vw,88px) max(5vw,16px)}
+.join{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:clamp(48px,7vw,88px) max(5vw,16px)}
 .jc{position:relative;background:var(--hi);color:var(--ink);border:3px solid var(--ink);border-radius:26px;box-shadow:10px 10px 0 var(--ink);padding:clamp(24px,5vw,48px);display:grid;gap:28px}
 @media(min-width:860px){.jc{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}}
 .jc h2{font-size:clamp(32px,6vw,48px)}
@@ -228,7 +238,7 @@ body.in .fab{opacity:1;translate:0 0}
 .st i{width:48px;height:48px;border-radius:14px;background:var(--ink);color:var(--hi);display:grid;place-items:center}
 .st i svg{width:26px;height:26px}
 .st b{display:block;font-size:17px;line-height:1.25}.st small{font-size:14px;opacity:.7}
-.foot{position:relative;z-index:1;color:#fff;padding:24px max(5vw,16px) 120px;border-top:3px dashed rgba(255,255,255,.35);max-width:1100px;margin:0 auto}
+.foot{position:relative;z-index:1;color:#fff;padding:24px max(5vw,16px) 120px;border-top:3px dashed rgba(255,255,255,.35);max-width:1180px;margin:0 auto}
 .fi{max-width:1100px;margin:0 auto;display:grid;gap:24px;justify-items:center;text-align:center}
 .mini{width:64px;height:64px;border-radius:50%;border:3px solid var(--ink);background:radial-gradient(circle,#d9d9d9 0 5%,var(--hi) 5.5% 34%,#0c0c0f 34.5% 36%,transparent 36.5%),repeating-radial-gradient(circle,#18181c 0 1.5px,#26262c 1.5px 3px);box-shadow:4px 4px 0 rgba(0,0,0,.28);animation:spin 5s linear infinite;animation-play-state:paused}
 body.on .mini{animation-play-state:running}
@@ -241,6 +251,12 @@ body.on .mini{animation-play-state:running}
 .soc svg{width:30px;height:30px}.soc img{width:36px;height:36px}
 .soc svg{width:24px;height:24px}.soc img{width:26px;height:26px}
 .copy{font-size:13px;opacity:.8;margin:0}
+@media(min-width:860px){
+  .foot{padding-bottom:56px}
+  .fi{grid-template-columns:auto auto 1fr auto;align-items:center;justify-items:start;text-align:start;column-gap:18px}
+  .soc{justify-self:center}
+  .copy{grid-column:1/-1;justify-self:center}
+}
 .up{display:inline-flex;align-items:center;gap:12px;background:none;border:0;color:#fff;padding:0}
 .up span.p{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border:3px solid var(--ink);border-radius:999px;background:var(--hi);color:var(--ink);font-weight:800;box-shadow:4px 4px 0 var(--ink)}
 .up .stk{position:relative;width:88px;rotate:-8deg;pointer-events:auto}
