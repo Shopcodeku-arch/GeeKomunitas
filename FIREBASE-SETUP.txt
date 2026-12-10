@@ -7,7 +7,10 @@ Foto otomatis dikecilkan sebelum di-upload (maks ±900 KB per foto).
    - Buka https://console.firebase.google.com -> "Add project" -> beri nama (mis. captain-gee).
    - Google Analytics boleh dimatikan.
 
-2) DAFTARKAN WEB APP
+>>> STATUS: config project "geee-55292" SUDAH dipasang di index.html.
+>>> Tinggal langkah 3, 4, dan 5 di bawah (dikerjakan di Firebase Console).
+
+2) DAFTARKAN WEB APP (sudah selesai)
    - Di halaman project, klik ikon </> (Web) -> beri nama -> "Register app".
    - Akan muncul "firebaseConfig". Salin nilainya ke index.html, cari bagian:
 
@@ -26,9 +29,9 @@ Foto otomatis dikecilkan sebelum di-upload (maks ±900 KB per foto).
 
 4) BUAT AKUN ADMIN
    - Authentication > Users > Add user.
-   - Email   : captain@captaingee.app     (bagian sebelum @ = USERNAME admin kamu)
+   - Email   : admin@captaingee.app     (bagian sebelum @ = USERNAME admin kamu)
    - Password: buat password yang kuat (minimal 6 karakter).
-   - Di website, login cukup ketik username "captain" + password tadi.
+   - Di website, login cukup ketik username "admin" + password tadi.
    - Kalau mau username lain, ganti bagian sebelum @. Kalau mau domain lain,
      ubah juga ADMIN_DOMAIN di index.html.
    - JANGAN tulis password di index.html.
@@ -44,7 +47,7 @@ service cloud.firestore {
     match /galeri/{id} {
       allow read: if true;
       allow write: if request.auth != null
-                   && request.auth.token.email == "captain@captaingee.app";
+                   && request.auth.token.email == "admin@captaingee.app";
     }
   }
 }

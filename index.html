@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CAPTAIN - GEE</title>
-<meta name="claude:search" content="Halaman link-in-bio untuk komunitas, mirip Linktree, berisi tombol ke server Discord, akun TikTok dan donasi SociaBuzz, plus galeri kolase foto berbingkai kaca 3D yang bisa diputar. Pengunjung menekan tombol Masuk di layar pembuka, lalu playlist lagu pilihan komunitas langsung diputar dengan tombol sebelumnya, play/stop, berikutnya dan daftar lagu dan bisa diputar atau dihentikan lewat tombol Play dan Stop. Piringan hitam bergaya pemutar musik berputar dengan lengan jarum, equalizer di bawahnya, partikel latar dan judul yang memantul mengikuti ketukan. Gaya poster gig berwarna biru kobalt dan kuning dengan tombol tebal ber-bayangan.">
+<meta name="claude:search" content="Halaman link-in-bio untuk komunitas, mirip Linktree, berisi tombol ke server Discord, akun TikTok dan donasi SociaBuzz, plus galeri kolase foto berbingkai kaca yang bisa dicabut dari selotipnya, dan mode KENANGAN berupa editan video tipografi dengan gerakan kamera, lirik, dan grafik suara. Pengunjung menekan tombol Masuk di layar pembuka, lalu playlist lagu pilihan komunitas langsung diputar dengan tombol sebelumnya, play/stop, berikutnya dan daftar lagu dan bisa diputar atau dihentikan lewat tombol Play dan Stop. Piringan hitam bergaya pemutar musik berputar dengan lengan jarum, equalizer di bawahnya, partikel latar dan judul yang memantul mengikuti ketukan. Gaya poster gig berwarna biru kobalt dan kuning dengan tombol tebal ber-bayangan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Permanent+Marker&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -290,7 +290,7 @@ body.on .mini{animation-play-state:running}
 .mode{display:inline-flex;border:3px solid var(--ink);border-radius:999px;background:#fff;box-shadow:4px 4px 0 var(--ink);padding:4px;gap:4px}
 .mode button{min-height:42px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-weight:800}
 .mode button[aria-pressed=true]{background:var(--hi)}
-.board{position:relative;contain:layout paint;border:3px solid var(--ink);border-radius:26px;box-shadow:10px 10px 0 var(--ink);overflow:hidden;color:var(--ink);min-height:420px;transition:height .5s cubic-bezier(.3,1.2,.5,1);
+.board{position:relative;contain:layout paint;border:3px solid var(--ink);border-radius:26px;box-shadow:10px 10px 0 var(--ink);overflow:hidden;color:var(--ink);min-height:420px;transition:height .5s cubic-bezier(.3,1.2,.5,1);touch-action:pan-y;
   background:repeating-linear-gradient(0deg,transparent 0 31px,rgba(31,61,255,.08) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(31,61,255,.08) 31px 32px),#f4f1ea}
 .scr{position:absolute;pointer-events:none;z-index:0}
 .scr.c1{width:42%;aspect-ratio:1;border-radius:50%;background:var(--hi);left:-8%;top:-10%}
@@ -300,7 +300,21 @@ body.on .mini{animation-play-state:running}
 .scr.t1,.scr.t2{font-family:"Archivo Black",sans-serif;background:#fff;color:var(--ink);padding:4px 12px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:clamp(14px,2vw,22px)}
 .scr.t1{right:6%;top:5%;rotate:6deg}.scr.t2{left:4%;bottom:6%;rotate:-5deg;background:var(--hi)}
 .scr.sc{right:4%;bottom:4%;width:30%;opacity:.7}
-.cards{position:relative;z-index:1;width:100%;height:100%}
+.cards{position:absolute;inset:0;z-index:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
+.cards::-webkit-scrollbar{width:8px}.cards::-webkit-scrollbar-thumb{background:var(--ink);border-radius:8px}
+.cin{position:relative;width:100%}
+.board.more::after{content:"scroll di dalam ↓";position:absolute;z-index:2;left:50%;bottom:12px;translate:-50% 0;padding:6px 14px;border-radius:999px;background:var(--ink);color:#fff;font-size:13px;font-weight:800;pointer-events:none;transition:opacity .3s}
+.board.more.scrolled::after{opacity:0}
+.ghost{position:absolute;width:var(--cw,220px);border:2.5px dashed rgba(11,11,15,.28);border-radius:22px;pointer-events:none}
+.ghost::before{content:"";position:absolute;top:-10px;left:50%;width:46%;height:20px;translate:-50% 0;rotate:-4deg;background:rgba(255,225,77,.35);clip-path:polygon(0 8%,6% 0,12% 10%,18% 0,82% 0,88% 10%,94% 0,100% 8%,100% 92%,94% 100%,88% 90%,82% 100%,18% 100%,12% 90%,6% 100%,0 92%)}
+#lift{position:fixed;inset:0;z-index:45;pointer-events:none}
+#lift .gc{pointer-events:auto;transition:none;cursor:grabbing;color:var(--ink)}
+#lift .glass{box-shadow:inset 0 1px 0 #fff,0 30px 50px rgba(11,11,15,.45)}
+.tape{transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.gc.peeled .tape{transform:translate(60px,-70px) rotate(55deg);opacity:0;transition:transform .45s cubic-bezier(.2,.7,.3,1),opacity .45s}
+.gc.restick .tape{animation:stick .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stick{from{transform:translateY(-30px) scale(1.4);opacity:0}}
+.gc{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .gc{position:absolute;width:var(--cw,220px);perspective:900px;touch-action:pan-y;cursor:grab;transition:left .6s cubic-bezier(.3,1.2,.5,1),top .6s cubic-bezier(.3,1.2,.5,1),opacity .4s;outline:none}
 .gc:focus-visible .front{outline:3px solid var(--ink);outline-offset:4px}
 .gc.drag{cursor:grabbing}
@@ -319,13 +333,54 @@ body.on .mini{animation-play-state:running}
 .ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .ph.empty{display:grid;place-content:center;justify-items:center;gap:6px;border:2.5px dashed rgba(11,11,15,.35);font-size:13px;font-weight:800;color:rgba(11,11,15,.55);text-align:center;padding:8px}
 .ph.empty svg{width:34px;height:34px}
+.ken{position:absolute;inset:0;z-index:3;overflow:hidden;background:radial-gradient(120% 90% at 50% 50%,#1a1d3a,#07070c 70%);color:#fff;isolation:isolate;font-family:Archivo,sans-serif}
+.ken[hidden]{display:none}
+.ken::before,.ken::after{content:"";position:absolute;left:0;right:0;height:7%;background:#000;z-index:6}
+.ken::before{top:0}.ken::after{bottom:0}
+.kbg{position:absolute;inset:0;display:grid;align-content:center;gap:2%;pointer-events:none;z-index:0}
+.kbig{display:block;width:max-content;white-space:nowrap;font-family:"Archivo Black",sans-serif;font-size:clamp(80px,17vw,220px);line-height:.9;color:transparent;-webkit-text-stroke:2px rgba(255,225,77,.4);animation:kmar 26s linear infinite}
+.kbig.r{-webkit-text-stroke-color:rgba(255,255,255,.14);animation-direction:reverse;animation-duration:34s}
+@keyframes kmar{to{transform:translateX(-50%)}}
+.kshot{position:absolute;inset:15% 26% 27%;perspective:900px;z-index:1}
+.kimg{position:absolute;inset:0;border-radius:8px;overflow:hidden;background:#222 center/cover no-repeat;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 26px 60px rgba(0,0,0,.6);will-change:transform}
+.kimg.ph{display:grid;place-content:center;justify-items:center;gap:8px;color:rgba(255,255,255,.75);font-weight:800;font-size:14px;background:linear-gradient(135deg,var(--k1,#1f3dff),var(--k2,#ff6fae))}
+.kimg.ph svg{width:44px;height:44px}
+.kflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+.ktitle{position:absolute;z-index:4;max-width:72%;font-family:"Archivo Black",sans-serif;font-size:clamp(28px,6vw,78px);line-height:.95;text-transform:uppercase;text-shadow:0 4px 0 rgba(0,0,0,.45);pointer-events:none}
+.ktitle.p0{left:6%;top:19%}.ktitle.p1{right:6%;top:19%;text-align:end}.ktitle.p2{left:6%;bottom:30%}
+.ktitle.y .wd{color:var(--hi)}
+.ktitle small{display:block;margin-bottom:8px;font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(12px,1.5vw,15px);color:var(--hi);text-shadow:none}
+.ktitle .wd{display:inline-block;white-space:nowrap;margin-inline-end:.22em;opacity:.32;transition:opacity .18s}
+.ktitle .wd.on{opacity:1}
+.ktitle .ch{display:inline-block;animation:kin .7s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i)*38ms)}
+@keyframes kin{from{transform:translateY(90%) rotate(12deg) scale(.4);opacity:0}}
+.kcam{position:absolute;inset:10% 4%;z-index:7;pointer-events:none;font-size:clamp(11px,1.3vw,13px);font-weight:800}
+.kcam i{position:absolute;width:24px;height:24px;border:0 solid rgba(255,255,255,.85)}
+.kcam .tl{left:0;top:0;border-width:3px 0 0 3px}.kcam .tr{right:0;top:0;border-width:3px 3px 0 0}.kcam .bl{left:0;bottom:0;border-width:0 0 3px 3px}.kcam .br{right:0;bottom:0;border-width:0 3px 3px 0}
+.krec{position:absolute;left:34px;top:4px;display:flex;align-items:center;gap:6px}
+.krec b{width:10px;height:10px;border-radius:50%;background:#ff2e4d;animation:recb 1s steps(1) infinite}
+@keyframes recb{50%{opacity:0}}
+.ktc{position:absolute;right:34px;top:4px;font-variant-numeric:tabular-nums}
+.kiso{position:absolute;left:34px;bottom:4px;opacity:.7}
+.ksong{position:absolute;z-index:7;left:6%;bottom:13%;display:flex;align-items:center;gap:10px;max-width:58%}
+.ksong small{display:block;font-size:12px;color:var(--hi);font-weight:800}
+.ksong b{display:block;font-size:clamp(13px,1.6vw,16px);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kdisc{flex:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,var(--hi) 0 22%,#111 23% 26%,transparent 27%),repeating-radial-gradient(circle,#151519 0 1.5px,#26262c 1.5px 3px);animation:spin 3s linear infinite}
+.klyric{position:absolute;z-index:7;left:5%;right:5%;bottom:21%;text-align:center;pointer-events:none}
+.klyric p{margin:0}
+.klyric .now{font-family:"Archivo Black",sans-serif;font-size:clamp(17px,2.8vw,32px);line-height:1.15;text-shadow:0 3px 0 rgba(0,0,0,.6)}
+.klyric .now span{opacity:.3;transition:opacity .15s,color .15s}
+.klyric .now span.on{opacity:1;color:var(--hi)}
+.klyric .nxt{margin-top:4px;font-size:clamp(12px,1.5vw,15px);font-weight:800;opacity:.55}
+.kgraph{position:absolute;z-index:7;right:5%;bottom:12%;width:clamp(110px,22%,220px);height:52px}
+.kplay{position:absolute;z-index:9;left:50%;top:50%;translate:-50% -50%;display:inline-flex;align-items:center;gap:10px;min-height:58px;padding:0 26px;border:3px solid var(--ink);border-radius:999px;background:var(--hi);color:var(--ink);font-weight:800;font-size:18px;box-shadow:5px 5px 0 #000,0 0 0 200vmax rgba(0,0,0,.5);animation:breathe 1.6s ease-in-out infinite;white-space:nowrap}
+.kplay svg{width:20px;height:20px}
+.kplay[hidden]{display:none}
+.kfs{position:absolute;z-index:9;right:4%;top:calc(10% + 26px);width:40px;height:40px;border-radius:10px;border:2px solid rgba(255,255,255,.6);background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center}
+.kfs svg{width:20px;height:20px}
+.board:fullscreen{border-radius:0;border:0}
+@media(max-width:600px){.kshot{inset:22% 12% 33%}.ktitle{max-width:86%;font-size:clamp(26px,8vw,40px)}.ktitle.p0,.ktitle.p1{top:22%}.ktitle.p1{right:auto;left:6%;text-align:start}.ktitle.p2{bottom:36%}.ksong{max-width:52%}.kgraph{width:30%}.klyric{bottom:22%}.kiso{display:none}}
 .cap{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em;margin-top:9px;font-family:"Permanent Marker",Archivo,sans-serif;font-weight:400;font-size:17px;line-height:1.2;text-align:center}
-.ring-wrap{position:relative;z-index:1;display:grid;place-items:center;perspective:1100px;touch-action:pan-y;cursor:grab;overflow:hidden}
-.ring{position:relative;transform-style:preserve-3d}
-.ring .gc{left:0;top:0;cursor:pointer;transition:none}
-.ring .glass{background:linear-gradient(225deg,rgba(159,216,255,.4),transparent 35%),linear-gradient(135deg,rgba(255,255,255,.96),rgba(255,255,255,.84) 45%,rgba(255,255,255,.93))}
-.ring .ph{background:#f4f1ea}
-.ring .glass{box-shadow:none}.ring .back{display:none}.ring .gin{transform-style:flat;transition:none}
 .galnote{margin:16px 0 0;font-size:14px;opacity:.85;text-align:center}
 .lb{position:fixed;inset:0;z-index:40;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:20px;background:rgba(8,14,60,.9);perspective:1200px}
 .lb[hidden]{display:none}
@@ -344,20 +399,30 @@ body.on .mini{animation-play-state:running}
   <div class="galhead rv">
     <div>
       <h2>Galeri kolase</h2>
-      <p>Momen-momen CAPTAIN - GEE. Geser foto ke samping buat muter, ketuk buat lihat besar.</p>
+      <p>Momen-momen CAPTAIN - GEE. Tekan tahan foto buat nyabut selotipnya, geser ke samping buat muter, ketuk buat lihat besar.</p>
     </div>
-    <div class="mode" role="group" aria-label="Mode galeri"><button id="mKol" aria-pressed="true">Kolase</button><button id="mRing" aria-pressed="false">Putar 3D</button></div>
+    <div class="mode" role="group" aria-label="Mode galeri"><button id="mKol" aria-pressed="true">Kolase</button><button id="mKen" aria-pressed="false">KENANGAN</button></div>
   </div>
   <div class="board rv" id="board">
     <i class="scr c1"></i><i class="scr c2"></i><i class="scr c3"></i><i class="scr c4"></i>
     <span class="scr t1">GALERI</span><span class="scr t2">CAPTAIN - GEE</span>
     <svg class="scr sc" viewBox="0 0 200 80" fill="none" stroke="#0b0b0f" stroke-width="3" stroke-linecap="round"><path d="M5 60c20-40 40-40 50-10s30 20 40-10 35-30 45 0 30 25 50-10"/></svg>
-    <div class="cards" id="cards"></div>
-    <div class="ring-wrap" id="ringWrap" hidden><div class="ring" id="ring"></div></div>
+    <div class="cards" id="cards"><div class="cin" id="cin"></div></div>
+    <div class="ken" id="ken" hidden>
+            <div class="kshot"><div class="kimg" id="kImg"></div></div>
+      <div class="kflash" id="kFlash"></div>
+      <div class="ktitle p0" id="kTitle" aria-live="polite"></div>
+      <div class="kcam" aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i><span class="krec"><b></b>REC</span><span class="ktc" id="kTc">00:00:00</span><span class="kiso">ISO 800 · 24 FPS</span></div>
+      <div class="ksong"><i class="kdisc"></i><div><small>Now playing</small><b id="kSong">CAPTAIN-GEE V25 CHAMPIONSHIP THEME</b></div></div>
+            <canvas class="kgraph" id="kGraph" aria-hidden="true"></canvas>
+      <button class="kplay" id="kPlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5Z"/></svg>Putar KENANGAN</button>
+      <button class="kfs" id="kFs" aria-label="Layar penuh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
   </div>
   <p class="galnote" id="galNote">Contoh tampilan — foto belum diunggah.</p>
 </section>
 
+<div id="lift" aria-hidden="true"></div>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto">
   <button class="lbn lbx" id="lbX" aria-label="Tutup">✕</button>
   <button class="lbn pv" id="lbP" aria-label="Foto sebelumnya">‹</button>
@@ -634,6 +699,10 @@ document.addEventListener("keydown", e => {
   if (e.key === "n" || e.key === "N") go(cur + 1);
   if (e.key === "b" || e.key === "B") go(cur - 1);
 });
+window.CG = {
+  an: () => A.an, time: () => (A.el ? A.el.currentTime : 0), playing: () => playing, cur: () => list[cur], toggle,
+  playTrack(t){ let i = list.findIndex(x => x.src === t.src); if (i < 0) { list = [...list, t]; renderList(); i = list.length - 1; } go(i); }
+};
 $("#prev").addEventListener("click", () => go(cur - 1));
 $("#next").addEventListener("click", () => go(cur + 1));
 if (FOTO) {
@@ -730,14 +799,16 @@ document.querySelectorAll(".rv").forEach(e => io ? io.observe(e) : e.classList.a
 }
 </script>
 <script type="module">
-/* ===== GALERI KOLASE + ADMIN FIREBASE =====
+/* ===== GALERI KOLASE + KENANGAN + ADMIN FIREBASE =====
    Isi FIREBASE_CONFIG dari Firebase Console (Project settings > Your apps > Web app).
-   Username admin "captain" akan login sebagai captain@ADMIN_DOMAIN — buat akun itu di Firebase Authentication. */
+   Username admin "admin" akan login sebagai admin@ADMIN_DOMAIN (admin@captaingee.app) — buat akun itu di Firebase Authentication. */
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyCHHbHmKGGbVsmAXM07zbfRO2qZ2PK-6ho",
+  authDomain: "geee-55292.firebaseapp.com",
+  projectId: "geee-55292",
+  storageBucket: "geee-55292.firebasestorage.app",
+  messagingSenderId: "43684103758",
+  appId: "1:43684103758:web:799154b4c79d1737b8651f"
 };
 const ADMIN_DOMAIN = "captaingee.app";
 const FB_VER = "10.12.2";
@@ -763,51 +834,70 @@ function makeCard(p, i){
   gc.querySelector(".cap").textContent = p.judul || "";
   gc.querySelector(".back b").textContent = p.judul || "";
   gc.querySelector(".tape").style.rotate = ((rnd(i + 3) - .5) * 14).toFixed(1) + "deg";
-  gc._s = {i, rot: (rnd(i) - .5) * 14, spin: 0, vel: 0, tx: 0, ty: 0, sc: 1};
+  gc._s = {i, rot: (rnd(i) - .5) * 14, baseRot: 0, spin: 0, vel: 0, tx: 0, ty: 0, sc: 1, x: 0, y: 0, lift: false};
+  gc._s.baseRot = gc._s.rot;
   return gc;
 }
 function apply(gc){
   const s = gc._s, g = gc.firstChild;
-  if (mode === "kol") gc.style.transform = `rotate(${s.rot}deg)`;
+  gc.style.transform = `rotate(${s.rot}deg)`;
   g.style.transform = `rotateX(${s.tx}deg) rotateY(${s.ty + s.spin}deg) scale(${s.sc})`;
 }
 
-/* ---- kolase ---- */
-const board = $("#board"), cardsEl = $("#cards"), ringWrap = $("#ringWrap"), ring = $("#ring");
+/* ---- kolase (scroll di dalam papan) ---- */
+const board = $("#board"), scroller = $("#cards"), cin = $("#cin"), lift = $("#lift");
 let cards = [], topZ = 10;
 function layoutKol(){
-  const W = board.clientWidth, n = cards.length;
+  const W = cin.clientWidth || board.clientWidth, n = cards.length;
   const cols = W < 560 ? 2 : W < 900 ? 3 : 4, gap = W < 560 ? 12 : 26;
   const cw = Math.min(250, (W - gap*(cols+1)) / cols);
   cards.forEach(c => c.style.setProperty("--cw", cw + "px"));
-  const ch = cards[0] ? cards[0].offsetHeight : cw*1.5;
+  const ch = cards[0] ? cards[0].querySelector(".front").offsetHeight : cw*1.5;
   const off = (W - (cols*cw + (cols-1)*gap)) / 2, pad = 34, rowH = ch*(W < 560 ? 1.0 : .96) + (W < 560 ? 6 : 0);
   cards.forEach((c, i) => {
-    const col = i % cols, row = Math.floor(i / cols);
-    c.style.left = (off + col*(cw+gap) + (rnd(i+11)-.5)*gap*.9) + "px";
-    c.style.top = (pad + row*rowH + (rnd(i+21)-.5)*(W < 560 ? 10 : 22) + (col % 2 ? (W < 560 ? 10 : 18) : 0)) + "px";
+    const col = i % cols, row = Math.floor(i / cols), s = c._s;
+    s.x = off + col*(cw+gap) + (rnd(i+11)-.5)*gap*.9;
+    s.y = pad + row*rowH + (rnd(i+21)-.5)*(W < 560 ? 10 : 22) + (col % 2 ? (W < 560 ? 10 : 18) : 0);
+    if (!s.lift) { c.style.left = s.x + "px"; c.style.top = s.y + "px"; }
   });
-  const rows = Math.ceil(n / cols);
-  board.style.height = (pad*2 + (rows-1)*rowH + ch + 30) + "px";
+  const rows = Math.ceil(n / cols), contentH = pad*2 + (rows-1)*rowH + ch + 40;
+  cin.style.height = contentH + "px";
+  const maxH = Math.max(440, Math.min(innerHeight*.74, 720));
+  board.style.height = Math.min(contentH, maxH) + "px";
+  board.classList.toggle("more", contentH > maxH + 4);
 }
+scroller.addEventListener("scroll", () => board.classList.toggle("scrolled", scroller.scrollTop > 30), {passive: true});
+
 function bindKol(gc){
-  const s = gc._s; let down = false, sx = 0, lx = 0, moved = false, raf = 0;
+  const s = gc._s;
+  let down = false, sx = 0, sy = 0, lx = 0, moved = false, raf = 0, timer = 0, pid = 0;
   const glare = e => { const r = gc.getBoundingClientRect(), px = (e.clientX-r.left)/r.width, py = (e.clientY-r.top)/r.height;
     gc.style.setProperty("--gx", (px*100).toFixed(0)+"%"); gc.style.setProperty("--gy", (py*100).toFixed(0)+"%"); return [px, py]; };
-  gc.addEventListener("pointerenter", e => { if (mode !== "kol") return; s.sc = 1.05; gc.style.zIndex = ++topZ; apply(gc); });
+  gc.addEventListener("contextmenu", e => e.preventDefault());
+  gc.addEventListener("touchmove", e => { if (s.lift) e.preventDefault(); }, {passive: false});
+  gc.addEventListener("pointerenter", () => { if (s.lift) return; s.sc = 1.05; gc.style.zIndex = ++topZ; apply(gc); });
   gc.addEventListener("pointermove", e => {
-    if (mode !== "kol") return;
+    if (s.lift) return;
     const [px, py] = glare(e);
     if (down) {
       const dx = e.clientX - lx; lx = e.clientX;
-      if (Math.abs(e.clientX - sx) > 6) { moved = true; gc.classList.add("drag"); }
+      const tx = Math.abs(e.clientX - sx), ty = Math.abs(e.clientY - sy);
+      if (!moved && (tx > 6 || ty > 6)) { clearTimeout(timer); if (tx > ty) { moved = true; gc.classList.add("drag"); } else { down = false; return; } }
       if (moved) { s.spin += dx*.9; s.vel = dx*.9; }
     } else if (e.pointerType === "mouse") { s.tx = (.5 - py)*22; s.ty = (px - .5)*26; }
     apply(gc);
   });
-  gc.addEventListener("pointerleave", () => { if (down) return; s.tx = s.ty = 0; s.sc = 1; apply(gc); });
-  gc.addEventListener("pointerdown", e => { if (mode !== "kol") return; down = true; moved = false; sx = lx = e.clientX; s.vel = 0; cancelAnimationFrame(raf); gc.setPointerCapture(e.pointerId); gc.style.zIndex = ++topZ; });
-  const up = e => {
+  gc.addEventListener("pointerleave", () => { if (down || s.lift) return; s.tx = s.ty = 0; s.sc = 1; apply(gc); });
+  gc.addEventListener("pointerdown", e => {
+    if (s.lift || e.button > 0) return;
+    down = true; moved = false; sx = lx = e.clientX; sy = e.clientY; s.vel = 0; pid = e.pointerId;
+    cancelAnimationFrame(raf); gc.style.zIndex = ++topZ;
+    try { gc.setPointerCapture(e.pointerId); } catch (_) {}
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (down && !moved) { down = false; try { gc.releasePointerCapture(pid); } catch (_) {} peel(gc, sx, sy); } }, 380);
+  });
+  const up = () => {
+    clearTimeout(timer);
     if (!down) return; down = false; gc.classList.remove("drag");
     if (!moved) { openLb(s.i); return; }
     gc.classList.add("spin");
@@ -818,53 +908,215 @@ function bindKol(gc){
     };
     raf = requestAnimationFrame(step);
   };
-  gc.addEventListener("pointerup", up); gc.addEventListener("pointercancel", () => { down = false; moved = true; up(); });
+  gc.addEventListener("pointerup", up);
+  gc.addEventListener("pointercancel", () => { clearTimeout(timer); if (down) { down = false; moved = true; s.vel = 0; up(); } });
   gc.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLb(s.i); } });
 }
 
-/* ---- putar 3D ---- */
-let ang = 0, avel = 0, rdown = false, rlx = 0, rsx = 0, rmoved = false, idleT = 0, R = 300, ringRaf = 0;
-function layoutRing(){
-  const W = board.clientWidth, n = Math.max(cards.length, 3);
-  const cw = Math.min(W*.5, 230);
-  cards.forEach(c => c.style.setProperty("--cw", cw + "px"));
-  const ch = cards[0] ? cards[0].offsetHeight : cw*1.5;
-  R = Math.max(cw*.8, ((cw/2) / Math.tan(Math.PI/n) + 24) * (W > 700 ? 1.55 : 1.12));
-  ring.style.width = cw + "px"; ring.style.height = ch + "px";
-  ringWrap.style.height = (ch*1.45 + 40) + "px"; board.style.height = (ch*1.45 + 40) + "px";
-  ringWrap.style.perspectiveOrigin = "50% 45%";
-  cards.forEach((c, i) => { c.style.transform = `rotateY(${i*360/n}deg) translateZ(${R}px)`; c._s.sc = 1; c._s.tx = c._s.ty = 0; c._s.spin = 0; apply(c); });
+/* cabut selotip: tekan tahan -> bawa ke mana saja -> lepas: jatuh lalu naik balik ke tempatnya */
+function peel(gc, px, py){
+  const s = gc._s;
+  if (navigator.vibrate) try { navigator.vibrate(18); } catch (_) {}
+  const cr = cin.getBoundingClientRect();
+  let x = cr.left + s.x, y = cr.top + s.y;
+  const ghost = document.createElement("div"); ghost.className = "ghost";
+  ghost.style.cssText = `left:${s.x}px;top:${s.y}px;height:${gc.offsetHeight}px;transform:rotate(${s.baseRot}deg);--cw:${gc.style.getPropertyValue("--cw")}`;
+  cin.append(ghost);
+  s.lift = true; s.spin = Math.round(s.spin/360)*360; s.tx = s.ty = 0;
+  lift.append(gc); gc.style.left = x + "px"; gc.style.top = y + "px"; gc.style.zIndex = 1;
+  gc.classList.add("peeled"); gc.classList.remove("restick");
+  const ox = px - x, oy = py - y;
+  let vx = 0, vy = 0, lastX = px, lastY = py, lastT = performance.now(), held = true, swing = 0;
+  s.sc = 1.1; apply(gc);
+  const move = e => {
+    if (!held) return; e.preventDefault();
+    const now = performance.now(), dt = Math.max(1, now - lastT);
+    vx = (e.clientX - lastX) / dt * 16; vy = (e.clientY - lastY) / dt * 16;
+    lastX = e.clientX; lastY = e.clientY; lastT = now;
+    x = e.clientX - ox; y = e.clientY - oy;
+  };
+  const release = () => {
+    if (!held) return; held = false;
+    removeEventListener("pointermove", move); removeEventListener("pointerup", release); removeEventListener("pointercancel", release);
+    fall();
+  };
+  addEventListener("pointermove", move, {passive: false});
+  addEventListener("pointerup", release); addEventListener("pointercancel", release);
+  // ikuti jari dengan ayunan
+  const follow = () => {
+    if (!held) return;
+    swing += ((Math.max(-28, Math.min(28, vx*1.6))) - swing) * .2; vx *= .85;
+    s.rot = s.baseRot + swing;
+    gc.style.left = x + "px"; gc.style.top = y + "px"; apply(gc);
+    requestAnimationFrame(follow);
+  };
+  requestAnimationFrame(follow);
+  // jatuh (gravitasi) lalu naik halus ke tempat asal
+  function fall(){
+    let t0 = performance.now(), last = t0, fvy = Math.max(-6, vy), fvx = vx*.6, spinV = vx*.8 + (rnd(s.i)-.5)*6;
+    const g = .9;
+    const step = now => {
+      const dt = Math.min(2.5, (now - last) / 16.67); last = now;
+      fvy += g*dt; y += fvy*dt; x += fvx*dt; fvx *= .98;
+      s.rot += spinV*dt; s.sc += (1 - s.sc)*.1;
+      gc.style.left = x + "px"; gc.style.top = y + "px"; apply(gc);
+      if (now - t0 < 520 && y < innerHeight + 80) requestAnimationFrame(step); else requestAnimationFrame(home);
+    };
+    requestAnimationFrame(step);
+  }
+  function home(){
+    let last = performance.now();
+    const step = now => {
+      const dt = Math.min(2.5, (now - last) / 16.67); last = now;
+      const r = cin.getBoundingClientRect(), tx = r.left + s.x, ty = r.top + s.y, k = 1 - Math.pow(1 - .11, dt);
+      x += (tx - x)*k; y += (ty - y)*k;
+      let dr = ((s.baseRot - s.rot) % 360 + 540) % 360 - 180; s.rot += dr*k; s.sc += (1 - s.sc)*k;
+      gc.style.left = x + "px"; gc.style.top = y + "px"; apply(gc);
+      if (Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(dr) > .8) { requestAnimationFrame(step); return; }
+      s.rot = s.baseRot; s.sc = 1; s.lift = false;
+      ghost.remove(); cin.append(gc);
+      gc.style.left = s.x + "px"; gc.style.top = s.y + "px"; gc.style.zIndex = ++topZ;
+      gc.classList.remove("peeled"); gc.classList.add("restick"); apply(gc);
+      setTimeout(() => gc.classList.remove("restick"), 450);
+    };
+    requestAnimationFrame(step);
+  }
 }
-let galVis = false;
-new IntersectionObserver(es => { galVis = es[0].isIntersecting; if (galVis && mode === "ring") { cancelAnimationFrame(ringRaf); ringRaf = requestAnimationFrame(ringLoop); } }).observe(board);
-function ringLoop(t){
-  if (mode !== "ring" || !galVis) return;
-  if (!rdown) { if (Math.abs(avel) > .02) { ang += avel; avel *= .95; } else if (t > idleT) ang += .12; }
-  ring.style.transform = `translateZ(${-R}px) rotateX(-6deg) rotateY(${ang}deg)`;
-  ringRaf = requestAnimationFrame(ringLoop);
-}
-ringWrap.addEventListener("pointerdown", e => { rdown = true; rmoved = false; rsx = rlx = e.clientX; avel = 0; ringWrap.setPointerCapture(e.pointerId); ringWrap._t = e.target.closest(".gc"); });
-ringWrap.addEventListener("pointermove", e => { if (!rdown) return; const dx = e.clientX - rlx; rlx = e.clientX; if (Math.abs(e.clientX - rsx) > 6) rmoved = true; ang += dx*.35; avel = dx*.35; });
-const rup = () => { if (!rdown) return; rdown = false; idleT = performance.now() + 2500; if (!rmoved && ringWrap._t) openLb(ringWrap._t._s.i); };
-ringWrap.addEventListener("pointerup", rup); ringWrap.addEventListener("pointercancel", () => { rmoved = true; rup(); });
 
+/* ---- KENANGAN: editan tipografi + kamera ---- */
+const ken = $("#ken"), kImg = $("#kImg"), kTitle = $("#kTitle"), kFlash = $("#kFlash");
+const kG = $("#kGraph"), kgx = kG.getContext("2d");
+let KCFG = {judul: "CAPTAIN-GEE V25 CHAMPIONSHIP THEME", file: "", lirik: [], lrc: ""};
+let LY = [], kT0 = performance.now(), kSi = -1, kLi = -2, kRaf = 0, galVis = false, themeOn = false, lastTc = 0;
+const D = 3.6;
+const PAL = [["#1f3dff","#ff6fae"],["#ff6fae","#ffe14d"],["#76CC11","#1f3dff"],["#ffe14d","#ff2e4d"],["#5865f2","#76CC11"]];
+const MOVES = [
+  p => `scale(${(.92 + .16*p).toFixed(4)})`,
+  p => `translateX(${(8 - 16*p).toFixed(2)}%) scale(1.02) rotate(-2deg)`,
+  p => `rotateY(${(-22 + 44*p).toFixed(2)}deg) scale(.98)`,
+  p => `rotate(${(-7 + 14*p).toFixed(2)}deg) scale(${(1.12 - .16*p).toFixed(4)})`,
+  p => `rotateX(${(14 - 28*p).toFixed(2)}deg) translateY(${(5 - 10*p).toFixed(2)}%) scale(1)`
+];
+function parseLyrics(){
+  LY = [];
+  if (typeof KCFG.lrc === "string" && KCFG.lrc.trim()) {
+    KCFG.lrc.split(/\r?\n/).forEach(l => { const m = [...l.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)]; const txt = l.replace(/\[[^\]]*\]/g, "").trim(); m.forEach(x => LY.push({t: +x[1]*60 + +x[2], teks: txt})); });
+  } else if (Array.isArray(KCFG.lirik)) {
+    KCFG.lirik.forEach((x, i) => { if (typeof x === "string") LY.push({t: i*4, teks: x}); else if (x && x.teks != null) LY.push({t: +x.t || 0, teks: String(x.teks)}); });
+  }
+  LY = LY.filter(l => l.teks).sort((a, b) => a.t - b.t);
+}
+fetch("music/kenangan.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(j => {
+  if (!j) return; KCFG = {...KCFG, ...j}; parseLyrics(); $("#kSong").textContent = String(KCFG.judul || "");
+}).catch(() => {});
+const themeSrc = () => KCFG.file ? "music/" + String(KCFG.file).replace(/^\/?(music\/)?/, "") : "";
+function kTime(){
+  const C = window.CG, c = C && C.cur();
+  if (themeOn && C && C.playing() && c && c.src === themeSrc()) return C.time();
+  return (performance.now() - kT0) / 1000;
+}
+function kScene(si){
+  const p = photos[si % photos.length] || {judul: ""}, src = safe(p.data);
+  kImg.innerHTML = "";
+  if (src) { kImg.className = "kimg"; kImg.style.backgroundImage = `url("${src}")`; }
+  else {
+    kImg.className = "kimg ph"; kImg.style.backgroundImage = "";
+    const c = PAL[si % PAL.length]; kImg.style.setProperty("--k1", c[0]); kImg.style.setProperty("--k2", c[1]);
+    kImg.innerHTML = CAM; const t = document.createElement("span"); t.textContent = "Foto belum ada"; kImg.append(t);
+  }
+}
+function kLyric(t){
+  let i = -1; for (let j = 0; j < LY.length; j++) if (LY[j].t <= t) i = j; else break;
+  if (i !== kLi) {
+    kLi = i; kTitle.innerHTML = "";
+    kTitle.className = "ktitle p" + ((i < 0 ? 0 : i) % 3) + (i % 2 ? " y" : "");
+    if (i >= 0) {
+      let k = 0;
+      LY[i].teks.split(/\s+/).filter(Boolean).forEach(w => {
+        const wd = document.createElement("span"); wd.className = "wd";
+        [...w].forEach(ch => { const c = document.createElement("span"); c.className = "ch"; c.style.setProperty("--i", k++); c.textContent = ch; wd.append(c); });
+        kTitle.append(wd);
+      });
+    }
+  }
+  if (i >= 0) {
+    const end = LY[i + 1] ? LY[i + 1].t : LY[i].t + 4, pr = Math.min(1, (t - LY[i].t) / Math.max(.5, (end - LY[i].t) * .85));
+    const ws = kTitle.children, on = Math.max(1, Math.ceil(pr * ws.length));
+    for (let j = 0; j < ws.length; j++) ws[j].classList.toggle("on", j < on);
+  }
+}
+const kData = new Uint8Array(128), kHist = new Array(60).fill(0);
+let kW = 0, kH = 0, kPulse = 0;
+new ResizeObserver(() => { const r = kG.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5); kW = r.width; kH = r.height; kG.width = kW*d; kG.height = kH*d; kgx.setTransform(d,0,0,d,0,0); }).observe(kG);
+function kLoop(now){
+  if (mode !== "ken" || !galVis) { kRaf = 0; return; }
+  kRaf = requestAnimationFrame(kLoop);
+  const C = window.CG, an = C && C.an && C.an(), live = an && C.playing();
+  if (live) an.getByteFrequencyData(kData);
+  const bass = live ? (kData[1] + kData[2] + kData[3] + kData[4]) / 1020 : .25 + .2*Math.max(0, Math.sin(now/220));
+  kPulse += (Math.pow(bass, 2) - kPulse) * .3;
+  const t = kTime(), si = Math.floor(t / D), p = (t % D) / D;
+  if (si !== kSi) { kSi = si; kScene(si); }
+  let tr = MOVES[si % MOVES.length](p);
+  if (p < .08) { const q = 1 - p/.08; tr = `translateX(${(q*q*110).toFixed(1)}%) skewX(${(-q*12).toFixed(1)}deg) ` + tr; }
+  if (p > .93) { const q = (p - .93)/.07; tr = `translateX(${(-q*q*110).toFixed(1)}%) skewX(${(q*12).toFixed(1)}deg) ` + tr; }
+  kImg.style.transform = tr + ` scale(${(1 + kPulse*.05).toFixed(4)})`;
+  kFlash.style.opacity = Math.max(0, .75 - p*10).toFixed(3);
+  kLyric(t);
+  if (now - lastTc > 100) {
+    lastTc = now; const s = Math.max(0, t), mm = Math.floor(s/60), ss = Math.floor(s%60), ff = Math.floor((s%1)*24);
+    $("#kTc").textContent = `${String(mm).padStart(2,"0")}:${String(ss).padStart(2,"0")}:${String(ff).padStart(2,"0")}`;
+    $("#kPlay").hidden = !!(C && C.playing() && (themeOn || !themeSrc()));
+  }
+  // grafik: batang spektrum + garis bass
+  if (kW) {
+    kgx.clearRect(0, 0, kW, kH);
+    kHist.push(kPulse); kHist.shift();
+    const n = 20, bw = kW / n;
+    for (let i = 0; i < n; i++) {
+      const v = live ? kData[2 + i*3] / 255 : .2 + .25*Math.abs(Math.sin(now/300 + i*.7));
+      const h = Math.max(2, v * kH * .85);
+      kgx.fillStyle = i % 4 === 0 ? "#ffe14d" : "rgba(255,255,255,.55)";
+      kgx.fillRect(i*bw + 1, kH - h, bw - 2, h);
+    }
+    kgx.strokeStyle = "#ff6fae"; kgx.lineWidth = 2; kgx.beginPath();
+    kHist.forEach((v, i) => { const x = i / (kHist.length - 1) * kW, y = kH - 4 - v * (kH - 8); i ? kgx.lineTo(x, y) : kgx.moveTo(x, y); });
+    kgx.stroke();
+  }
+}
+$("#kPlay").addEventListener("click", () => {
+  const C = window.CG; if (!C) return;
+  if (themeSrc()) { themeOn = true; C.playTrack({type: "file", src: themeSrc(), judul: String(KCFG.judul || "Kenangan"), artis: "CAPTAIN - GEE"}); }
+  else if (!C.playing()) C.toggle();
+  kT0 = performance.now(); kSi = -1; kLi = -2;
+});
+$("#kFs").addEventListener("click", () => {
+  try { if (document.fullscreenElement) document.exitFullscreen(); else board.requestFullscreen().catch(() => {}); } catch (_) {}
+});
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) layout(); else board.style.height = "100%"; });
+new IntersectionObserver(es => { galVis = es[0].isIntersecting; if (galVis && mode === "ken" && !kRaf) kRaf = requestAnimationFrame(kLoop); }).observe(board);
+
+function layout(){
+  if (mode === "kol") layoutKol();
+  else { const W = board.clientWidth; board.style.height = Math.round(W < 600 ? W * 1.25 : Math.min(W * .5625, innerHeight * .8)) + "px"; board.classList.remove("more"); }
+}
 function render(){
-  cardsEl.innerHTML = ""; ring.innerHTML = "";
-  cards = photos.map(makeCard);
-  const host = mode === "kol" ? cardsEl : ring;
-  cards.forEach(c => { host.append(c); if (mode === "kol") bindKol(c); else c.addEventListener("keydown", e => { if (e.key === "Enter") openLb(c._s.i); }); apply(c); });
-  cardsEl.hidden = mode !== "kol"; ringWrap.hidden = mode !== "ring";
-  requestAnimationFrame(() => { mode === "kol" ? layoutKol() : layoutRing(); });
-  $("#galNote").textContent = photos.length && photos[0].ph ? "Contoh tampilan — foto belum diunggah." : (mode === "kol" ? "Geser foto ke samping buat muter, ketuk buat lihat besar." : "Geser buat memutar, ketuk foto buat lihat besar.");
-  cancelAnimationFrame(ringRaf); if (mode === "ring") ringRaf = requestAnimationFrame(ringLoop);
+  cin.innerHTML = ""; cards = [];
+  if (mode === "kol") { cards = photos.map(makeCard); cards.forEach(c => { cin.append(c); bindKol(c); apply(c); }); }
+  scroller.hidden = mode !== "kol"; ken.hidden = mode !== "ken";
+  requestAnimationFrame(layout);
+  $("#galNote").textContent = photos.length && photos[0].ph ? "Contoh tampilan — foto belum diunggah." :
+    (mode === "kol" ? "Tekan tahan foto buat nyabut selotip, geser ke samping buat muter, ketuk buat lihat besar." : "");
+  if (mode === "ken") { kSi = -1; kLi = -2; if (!kRaf && galVis) kRaf = requestAnimationFrame(kLoop); }
 }
 function setMode(m){
-  mode = m; $("#mKol").setAttribute("aria-pressed", m === "kol"); $("#mRing").setAttribute("aria-pressed", m === "ring"); render();
+  mode = m; $("#mKol").setAttribute("aria-pressed", m === "kol"); $("#mKen").setAttribute("aria-pressed", m === "ken"); render();
 }
 $("#mKol").addEventListener("click", () => setMode("kol"));
-$("#mRing").addEventListener("click", () => setMode("ring"));
+$("#mKen").addEventListener("click", () => setMode("ken"));
 let lastBW = 0;
-new ResizeObserver(() => { const w = board.clientWidth; if (!cards.length || w === lastBW) return; lastBW = w; mode === "kol" ? layoutKol() : layoutRing(); }).observe(board);
+new ResizeObserver(() => { const w = board.clientWidth; if (w === lastBW) return; lastBW = w; layout(); }).observe(board);
+addEventListener("resize", () => { if (mode === "kol") layoutKol(); });
 
 /* ---- lightbox ---- */
 const lb = $("#lb"), lbc = $("#lbc"); let li = 0;
