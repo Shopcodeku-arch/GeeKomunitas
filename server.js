@@ -22,6 +22,180 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
+app.use(express.json({ limit: '128kb' }));
+
+const safeRbxUrl = (u) => typeof u === 'string' && /^https:\/\/([a-z0-9-]+\.)?rbxcdn\.com\//i.test(u) ? u : '';
+
+async function fetchJson(url, opts = {}) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const r = await fetch(url, { ...opts, signal: ctrl.signal });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function fetchThumbMap(endpoint, ids, size) {
+  const map = new Map();
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    if (!chunk.length) continue;
+    try {
+      const url = `https://thumbnails.roblox.com/v1/users/${endpoint}?userIds=${chunk.join(',')}&size=${size}&format=Png&isCircular=false`;
+      const j = await fetchJson(url);
+      if (j && Array.isArray(j.data)) {
+        for (const row of j.data) {
+          if (row && row.targetId && row.state === 'Completed') {
+            const img = safeRbxUrl(row.imageUrl);
+            if (img) map.set(Number(row.targetId), img);
+          }
+        }
+      }
+    } catch (_) {}
+  }
+  return map;
+}
+
+async function resolveUsersByNames(names) {
+  const clean = [...new Set(names.map(s => String(s || '').trim()).filter(Boolean))];
+  const out = new Map();
+  for (let i = 0; i < clean.length; i += 100) {
+    const chunk = clean.slice(i, i + 100);
+    try {
+      const j = await fetchJson('https://users.roblox.com/v1/usernames/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usernames: chunk, excludeBannedUsers: false })
+      });
+      if (j && Array.isArray(j.data)) {
+        for (const u of j.data) {
+          if (u && u.id) {
+            const entry = {
+              id: Number(u.id),
+              name: String(u.name || '').trim(),
+              displayName: String(u.displayName || u.name || '').trim(),
+              hasVerifiedBadge: !!u.hasVerifiedBadge
+            };
+            if (u.requestedUsername) out.set(String(u.requestedUsername).toLowerCase(), entry);
+            if (entry.name) out.set(entry.name.toLowerCase(), entry);
+          }
+        }
+      }
+    } catch (_) {}
+  }
+  return out;
+}
+
+async function fetchProfilesByIds(ids) {
+  const map = new Map();
+  const unique = [...new Set(ids.map(Number).filter(n => n > 0))];
+  for (let i = 0; i < unique.length; i += 6) {
+    const batch = unique.slice(i, i + 6);
+    await Promise.all(batch.map(async (id) => {
+      try {
+        const u = await fetchJson(`https://users.roblox.com/v1/users/${id}`);
+        if (u && u.id) {
+          map.set(Number(u.id), {
+            id: Number(u.id),
+            name: String(u.name || '').trim(),
+            displayName: String(u.displayName || u.name || '').trim(),
+            hasVerifiedBadge: !!u.hasVerifiedBadge
+          });
+        }
+      } catch (_) {}
+    }));
+  }
+  return map;
+}
+
+app.get('/api/roblox-search', async (req, res) => {
+  const q = String(req.query.username || '').trim().replace(/^@+/, '').slice(0, 60);
+  if (!q) return res.status(400).json({ success: false, data: [] });
+  try {
+    const [exactMap, searchRes] = await Promise.all([
+      resolveUsersByNames([q]),
+      fetchJson(`https://users.roblox.com/v1/users/search?keyword=${encodeURIComponent(q)}&limit=10`).catch(() => null)
+    ]);
+    const list = [];
+    const seen = new Set();
+    const pushUser = (u) => {
+      if (!u || !u.id || seen.has(Number(u.id))) return;
+      seen.add(Number(u.id));
+      list.push({
+        id: Number(u.id),
+        name: String(u.name || '').trim(),
+        displayName: String(u.displayName || u.name || '').trim(),
+        hasVerifiedBadge: !!u.hasVerifiedBadge
+      });
+    };
+    pushUser(exactMap.get(q.toLowerCase()));
+    if (searchRes && Array.isArray(searchRes.data)) searchRes.data.forEach(pushUser);
+    const ids = list.map(u => u.id);
+    const [heads, fulls] = await Promise.all([
+      fetchThumbMap('avatar-headshot', ids, '150x150'),
+      fetchThumbMap('avatar', ids, '420x420')
+    ]);
+    const data = list.map(u => ({
+      id: u.id,
+      name: u.name,
+      displayName: u.displayName,
+      hasVerifiedBadge: u.hasVerifiedBadge,
+      avatarHeadshotUrl: heads.get(u.id) || '',
+      avatarFullUrl: fulls.get(u.id) || ''
+    }));
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ success: true, data });
+  } catch (e) {
+    res.status(502).json({ success: false, data: [] });
+  }
+});
+
+app.post('/api/roblox-sync', async (req, res) => {
+  const raw = Array.isArray(req.body && req.body.items) ? req.body.items.slice(0, 120) : [];
+  if (!raw.length) return res.json({ success: true, items: [] });
+  try {
+    const needNameLookup = raw.filter(it => !(Number(it.robloxId) > 0) && it.username).map(it => String(it.username).trim());
+    const hasIds = raw.map(it => Number(it.robloxId)).filter(n => n > 0);
+    const [nameMap, idProfileMap] = await Promise.all([
+      needNameLookup.length ? resolveUsersByNames(needNameLookup) : Promise.resolve(new Map()),
+      hasIds.length ? fetchProfilesByIds(hasIds) : Promise.resolve(new Map())
+    ]);
+    const resolved = raw.map(it => {
+      const rid = Number(it.robloxId) > 0 ? Number(it.robloxId) : 0;
+      const prof = (rid && idProfileMap.get(rid)) || (it.username && nameMap.get(String(it.username).trim().toLowerCase())) || null;
+      const finalId = (prof && prof.id) || rid;
+      return {
+        id: String(it.id || ''),
+        robloxId: finalId,
+        username: (prof && prof.name) || String(it.username || '').trim(),
+        displayName: (prof && prof.displayName) || '',
+        verified: prof ? !!prof.hasVerifiedBadge : undefined
+      };
+    }).filter(x => x.id && x.robloxId > 0);
+    const allIds = [...new Set(resolved.map(x => x.robloxId))];
+    const [heads, fulls] = await Promise.all([
+      fetchThumbMap('avatar-headshot', allIds, '150x150'),
+      fetchThumbMap('avatar', allIds, '420x420')
+    ]);
+    const items = resolved.map(x => ({
+      id: x.id,
+      robloxId: x.robloxId,
+      username: x.username,
+      displayName: x.displayName,
+      verified: x.verified,
+      avatarUrl: heads.get(x.robloxId) || '',
+      avatarFullUrl: fulls.get(x.robloxId) || ''
+    }));
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ success: true, items });
+  } catch (e) {
+    res.status(502).json({ success: false, items: [] });
+  }
+});
+
 function sendHtmlWithEnv(filePath, res) {
   let html = fs.readFileSync(filePath, 'utf8');
   const apiKey = process.env.FIREBASE_API_KEY || '';
