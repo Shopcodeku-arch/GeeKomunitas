@@ -196,6 +196,49 @@ app.post('/api/roblox-sync', async (req, res) => {
   }
 });
 
+app.get('/api/roblox-profile', async (req, res) => {
+  const userId = Number(req.query.userId) || 0;
+  if (userId <= 0) return res.status(400).json({ success: false, games: [] });
+  try {
+    const [uRes, gRes] = await Promise.all([
+      fetchJson(`https://users.roblox.com/v1/users/${userId}`).catch(() => null),
+      fetchJson(`https://games.roblox.com/v2/users/${userId}/games?accessFilter=2&limit=10`).catch(() => null)
+    ]);
+    const rawGames = Array.isArray(gRes && gRes.data) ? gRes.data.slice(0, 6) : [];
+    const univIds = rawGames.map(g => Number(g.id)).filter(n => n > 0);
+    const iconMap = new Map();
+    if (univIds.length) {
+      try {
+        const ic = await fetchJson(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${univIds.join(',')}&size=256x256&format=Png&isCircular=false`);
+        if (ic && Array.isArray(ic.data)) {
+          for (const row of ic.data) {
+            const img = safeRbxUrl(row && row.imageUrl);
+            if (row && row.targetId && row.state === 'Completed' && img) {
+              iconMap.set(Number(row.targetId), img);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+    const games = rawGames.map(g => ({
+      id: Number(g.id),
+      name: String(g.name || '').trim(),
+      placeId: Number(g.rootPlace && g.rootPlace.id) || 0,
+      visits: Number(g.placeVisits) || 0,
+      iconUrl: iconMap.get(Number(g.id)) || ''
+    })).filter(g => g.name);
+    res.setHeader('Cache-Control', 'public, max-age=120');
+    res.json({
+      success: true,
+      description: uRes && typeof uRes.description === 'string' ? uRes.description.trim().slice(0, 220) : '',
+      created: uRes && uRes.created ? String(uRes.created) : '',
+      games
+    });
+  } catch (_) {
+    res.json({ success: true, description: '', created: '', games: [] });
+  }
+});
+
 function sendHtmlWithEnv(filePath, res) {
   let html = fs.readFileSync(filePath, 'utf8');
   const apiKey = process.env.FIREBASE_API_KEY || '';
