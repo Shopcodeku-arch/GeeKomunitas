@@ -212,6 +212,7 @@ app.get(['/panel/admin', '/panel/admin/', '/panel/admin/index.html'], (_req, res
   sendHtmlWithEnv(path.join(__dirname, 'panel', 'admin', 'index.html'), res);
 });
 
+app.use('/assets', express.static(path.join(__dirname, 'public', 'assets')));
 app.use(express.static(__dirname, { dotfiles: 'ignore', index: false }));
 
 app.listen(PORT, HOST, () => {
