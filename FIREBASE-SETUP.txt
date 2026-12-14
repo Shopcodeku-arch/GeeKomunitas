@@ -49,11 +49,28 @@ service cloud.firestore {
       allow write: if request.auth != null
                    && request.auth.token.email == "admin@captaingee.app";
     }
+    match /secreto/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['nama','anon','pesan','stickerId','stickerUrl','urut','dibuat'])
+                    && request.resource.data.nama is string
+                    && request.resource.data.nama.size() >= 1
+                    && request.resource.data.nama.size() <= 40
+                    && request.resource.data.anon is bool
+                    && request.resource.data.pesan is string
+                    && request.resource.data.pesan.size() >= 1
+                    && request.resource.data.pesan.size() <= 400
+                    && request.resource.data.stickerId is string
+                    && request.resource.data.stickerUrl is string
+                    && request.resource.data.urut is number
+                    && !(request.resource.data.pesan.matches('.*(https?://|www\\.).*'));
+      allow update, delete: if request.auth != null
+                            && request.auth.token.email == "admin@captaingee.app";
+    }
   }
 }
 
-   Artinya: semua orang bisa melihat galeri, tapi hanya akun admin yang bisa
-   menambah, mengubah, atau menghapus foto.
+   Artinya: semua orang bisa melihat galeri & papan pesan Secreto serta mengirim pesan anonim (tanpa link),
+   sedangkan hanya akun admin yang bisa mengunggah/menghapus foto, sticker, atau menghapus komentar.
 
 6) UPLOAD WEBSITE & MASUK ADMIN
    - Upload folder ke Netlify / GitHub Pages seperti biasa.
