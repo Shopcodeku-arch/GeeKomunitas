@@ -2,7 +2,7 @@ import fs from 'fs';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { getRobloxProfile, searchRobloxUsers, syncRobloxUsers } from './lib/roblox.js';
+import { getRobloxPresence, getRobloxProfile, searchRobloxUsers, syncRobloxUsers } from './lib/roblox.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -43,6 +43,20 @@ app.get('/api/roblox-profile', async (req, res) => {
     username: req.query.username
   });
   res.setHeader('Cache-Control', result.cacheControl || 'no-store');
+  return res.status(result.status).json(result.body);
+});
+
+app.get('/api/roblox-presence', async (req, res) => {
+  const ids = String(req.query.userIds || '').split(',').map(Number).filter(n => n > 0);
+  const result = await getRobloxPresence(ids);
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(result.status).json(result.body);
+});
+
+app.post('/api/roblox-presence', async (req, res) => {
+  const ids = Array.isArray(req.body && req.body.userIds) ? req.body.userIds : [];
+  const result = await getRobloxPresence(ids);
+  res.setHeader('Cache-Control', 'no-store');
   return res.status(result.status).json(result.body);
 });
 
