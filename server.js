@@ -11,6 +11,7 @@ import {
   recordTrafficHit,
   summarizeTraffic,
 } from './lib/traffic.mjs';
+import { getRobloxProfile } from './lib/roblox.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -314,50 +315,16 @@ app.post('/api/roblox-sync', async (req, res) => {
 });
 
 app.get('/api/roblox-profile', async (req, res) => {
-  const userId = Number(req.query.userId) || 0;
-  if (userId <= 0) return res.status(400).json({ success: false, games: [], favorites: [] });
   try {
-    const [uRes, gRes, fRes] = await Promise.all([
-      fetchJson(`https://users.roblox.com/v1/users/${userId}`).catch(() => null),
-      fetchJson(`https://games.roblox.com/v2/users/${userId}/games?accessFilter=2&limit=10`).catch(() => null),
-      fetchJson(`https://games.roblox.com/v2/users/${userId}/favorite/games?accessFilter=2&limit=10`).catch(() => null)
-    ]);
-    const rawGames = Array.isArray(gRes && gRes.data) ? gRes.data.slice(0, 6) : [];
-    const rawFavs = Array.isArray(fRes && fRes.data) ? fRes.data.slice(0, 10) : [];
-    const univIds = [...new Set([...rawGames, ...rawFavs].map(g => Number(g && g.id)).filter(n => n > 0))];
-    const iconMap = new Map();
-    if (univIds.length) {
-      try {
-        const ic = await fetchJson(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${univIds.join(',')}&size=256x256&format=Png&isCircular=false`);
-        if (ic && Array.isArray(ic.data)) {
-          for (const row of ic.data) {
-            const img = safeRbxUrl(row && row.imageUrl);
-            if (row && row.targetId && row.state === 'Completed' && img) {
-              iconMap.set(Number(row.targetId), img);
-            }
-          }
-        }
-      } catch (_) {}
-    }
-    const mapGame = (g) => ({
-      id: Number(g.id),
-      name: String(g.name || '').trim(),
-      placeId: Number(g.rootPlace && g.rootPlace.id) || 0,
-      visits: Number(g.placeVisits) || 0,
-      iconUrl: iconMap.get(Number(g.id)) || ''
+    const result = await getRobloxProfile({
+      userId: req.query.userId,
+      username: req.query.username,
     });
-    const games = rawGames.map(mapGame).filter(g => g.name);
-    const favorites = rawFavs.map(mapGame).filter(g => g.name);
-    res.setHeader('Cache-Control', 'public, max-age=120');
-    res.json({
-      success: true,
-      description: uRes && typeof uRes.description === 'string' ? uRes.description.trim().slice(0, 220) : '',
-      created: uRes && uRes.created ? String(uRes.created) : '',
-      games,
-      favorites
-    });
+    res.setHeader('Cache-Control', result.cacheControl || 'no-store');
+    res.status(result.status).json(result.body);
   } catch (_) {
-    res.json({ success: true, description: '', created: '', games: [], favorites: [] });
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ success: true, userId: 0, description: '', created: '', games: [], favoriteGames: [], favorites: [], presence: null });
   }
 });
 
