@@ -11,7 +11,7 @@ import {
   recordTrafficHit,
   summarizeTraffic,
 } from './lib/traffic.mjs';
-import { getRobloxProfile } from './lib/roblox.js';
+import { getRobloxPresence, getRobloxProfile } from './lib/roblox.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -328,6 +328,25 @@ app.get('/api/roblox-profile', async (req, res) => {
   }
 });
 
+app.all('/api/roblox-presence', async (req, res) => {
+  try {
+    let userIds = [];
+    if (req.method === 'GET') {
+      userIds = String((req.query && req.query.userIds) || '').split(',').map(Number).filter(n => n > 0);
+    } else if (req.method === 'POST') {
+      userIds = Array.isArray(req.body && req.body.userIds) ? req.body.userIds : [];
+    } else {
+      return res.status(405).json({ success: false, items: [] });
+    }
+    const result = await getRobloxPresence(userIds);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(result.status).json(result.body);
+  } catch (_) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(500).json({ success: false, items: [] });
+  }
+});
+
 function sendHtmlWithEnv(filePath, res) {
   let html = fs.readFileSync(filePath, 'utf8');
   const apiKey = process.env.FIREBASE_API_KEY || '';
@@ -345,7 +364,8 @@ app.get(['/panel/admin', '/panel/admin/', '/panel/admin/index.html'], (_req, res
 });
 
 app.use('/assets', express.static(path.join(__dirname, 'public', 'assets')));
-app.use(express.static(__dirname, { dotfiles: 'ignore', index: false }));
+app.use('/music', express.static(path.join(__dirname, 'music'), { dotfiles: 'ignore' }));
+app.use('/panel', express.static(path.join(__dirname, 'panel'), { dotfiles: 'ignore', index: false }));
 
 app.listen(PORT, HOST, () => {
   console.log(`Server listening on http://${HOST}:${PORT}`);
